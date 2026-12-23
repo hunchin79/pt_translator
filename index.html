@@ -2027,7 +2027,67 @@ Clinical Translation Guidelines:
       /* =====================================================================
          2. Application State (2-Pane Active Turn + Archived History)
          ===================================================================== */
-      const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      const hasAndroidSpeechBridge = Boolean(
+        window.AndroidSpeech && typeof window.AndroidSpeech.start === 'function'
+      );
+      const hasAndroidTtsBridge = Boolean(
+        window.AndroidTTS && typeof window.AndroidTTS.speak === 'function'
+      );
+
+      let androidSpeechSeq = 0;
+      let activeAndroidSpeechRec = null;
+      let androidUttSeq = 0;
+
+      class AndroidSpeechRecognition {
+        constructor() {
+          this.lang = 'ko-KR';
+          this.continuous = false;
+          this.interimResults = true;
+          this.maxAlternatives = 1;
+          this.onresult = null;
+          this.onerror = null;
+          this.onend = null;
+          this._id = 0;
+        }
+        start() {
+          this._id = ++androidSpeechSeq;
+          activeAndroidSpeechRec = this;
+          window.AndroidSpeech.start(this.lang || 'ko-KR', this._id);
+        }
+        abort() {
+          if (this._id) {
+            try {
+              window.AndroidSpeech.abort(this._id);
+            } catch {
+              // Ignore native bridge abort errors
+            }
+          }
+          if (activeAndroidSpeechRec === this) {
+            activeAndroidSpeechRec = null;
+          }
+        }
+      }
+
+      window.__androidSpeechCallback = (type, payload, sessionId) => {
+        const rec = activeAndroidSpeechRec;
+        if (!rec || rec._id !== sessionId) return;
+        if (type === 'partial') {
+          rec.onresult?.({ results: [{ isFinal: false, 0: { transcript: payload || '' } }] });
+        } else if (type === 'final') {
+          rec.onresult?.({ results: [{ isFinal: true, 0: { transcript: payload || '' } }] });
+        } else if (type === 'error') {
+          rec.onerror?.({ error: payload || 'aborted' });
+        } else if (type === 'end') {
+          if (activeAndroidSpeechRec === rec) {
+            activeAndroidSpeechRec = null;
+          }
+          rec.onend?.();
+        }
+      };
+
+      const SpeechRecognitionCtor = hasAndroidSpeechBridge
+        ? AndroidSpeechRecognition
+        : (window.SpeechRecognition || window.webkitSpeechRecognition || null);
 
       function createEmptyTurn(dir) {
         return {
@@ -2049,6 +2109,10 @@ Clinical Translation Guidelines:
       const SpeechSynthesisUtteranceCtor = window.SpeechSynthesisUtterance || null;
       const TTS_RATES = [0.85, 1, 1.15];
 
+      function isTtsSupported() {
+        return hasAndroidTtsBridge || Boolean(SpeechSynthesisApi && SpeechSynthesisUtteranceCtor);
+      }
+
       const state = {
         mode: 'review',     // 'review' (default) | 'live'
         direction: 'ko-en', // Current active listening/input direction
@@ -2067,6 +2131,7 @@ Clinical Translation Guidelines:
         interimTriggerTimer: null,
         translateDebounceTimer: null,
         lastSpeechCommitAt: 0,
+        lastNoSpeechToastAt: 0,
         liveInterimText: '',
         lastCommittedFingerprint: { text: '', time: 0 },
         lastAutoSwitchAt: 0,
@@ -2077,6 +2142,7 @@ Clinical Translation Guidelines:
         isSpeaking: false,
         speakingId: null, // 'current' or history turn id
         currentUtterance: null,
+        activeAndroidUttId: null,
         availableVoices: [],
         ttsStartTimer: null,
         pausedForTts: false,
@@ -2830,8 +2896,7 @@ Clinical Translation Guidelines:
             state.mode === 'live' &&
             state.turns.live?.id === targetTurnId &&
             state.settings.liveAutoSpeak &&
-            SpeechSynthesisApi &&
-            SpeechSynthesisUtteranceCtor
+            isTtsSupported()
           ) {
             const deltaToSpeak = getUnspokenDelta(matchTurn.spokenText, translated);
             if (deltaToSpeak) {
@@ -2943,7 +3008,7 @@ Clinical Translation Guidelines:
       }
 
       function updateTtsUI() {
-        const supported = Boolean(SpeechSynthesisApi && SpeechSynthesisUtteranceCtor);
+        const supported = isTtsSupported();
         const turn = state.activeTurn;
         const hasTranslation = Boolean(turn && turn.translatedText.trim() && turn.status !== 'error');
         const speakingCurrent = state.isSpeaking && state.speakingId === 'current';
@@ -3001,6 +3066,18 @@ Clinical Translation Guidelines:
         }, 250);
       }
 
+      window.__androidTtsCallback = (type, uttId) => {
+        if (!state.activeAndroidUttId || state.activeAndroidUttId !== uttId) return;
+        if (type === 'done' || type === 'error') {
+          state.activeAndroidUttId = null;
+          state.isSpeaking = false;
+          state.speakingId = null;
+          state.currentUtterance = null;
+          updateTtsUI();
+          scheduleMicResumeAfterTts();
+        }
+      };
+
       function stopSpeaking(options = {}) {
         const { skipMicResume = false } = options;
         if (state.ttsStartTimer) {
@@ -3011,7 +3088,14 @@ Clinical Translation Guidelines:
           clearTimeout(state.ttsResumeMicTimer);
           state.ttsResumeMicTimer = null;
         }
-        if (SpeechSynthesisApi) {
+        state.activeAndroidUttId = null;
+        if (hasAndroidTtsBridge) {
+          try {
+            window.AndroidTTS.stop();
+          } catch {
+            // Ignore native stop errors
+          }
+        } else if (SpeechSynthesisApi) {
           try {
             SpeechSynthesisApi.cancel();
           } catch {
@@ -3033,7 +3117,7 @@ Clinical Translation Guidelines:
 
       function speakText(text, direction, speakingId = 'current', options = {}) {
         const { allowMicResume = false, isAuto = false } = options;
-        if (!SpeechSynthesisApi || !SpeechSynthesisUtteranceCtor) {
+        if (!isTtsSupported()) {
           if (!isAuto) {
             showToast('이 브라우저에서는 음성 읽어주기를 지원하지 않습니다.');
           }
@@ -3069,7 +3153,9 @@ Clinical Translation Guidelines:
           }
         }
 
-        const wasActive = Boolean(state.isSpeaking || SpeechSynthesisApi.speaking || SpeechSynthesisApi.pending);
+        const wasActive = hasAndroidTtsBridge
+          ? Boolean(state.isSpeaking)
+          : Boolean(state.isSpeaking || SpeechSynthesisApi?.speaking || SpeechSynthesisApi?.pending);
         if (state.ttsStartTimer) {
           clearTimeout(state.ttsStartTimer);
           state.ttsStartTimer = null;
@@ -3077,9 +3163,34 @@ Clinical Translation Guidelines:
 
         const runSpeak = () => {
           const targetLang = direction === 'ko-en' ? 'en-US' : 'ko-KR';
+          const rate = Number(state.settings.ttsRate) || 1;
+
+          if (hasAndroidTtsBridge) {
+            const uttId = `utt_${Date.now()}_${++androidUttSeq}`;
+            state.activeAndroidUttId = uttId;
+            state.currentUtterance = null;
+            state.isSpeaking = true;
+            state.speakingId = speakingId;
+            updateTtsUI();
+            updateVoiceControlsUI();
+            try {
+              window.AndroidTTS.speak(cleanText, targetLang, rate, uttId);
+            } catch {
+              state.activeAndroidUttId = null;
+              state.isSpeaking = false;
+              state.speakingId = null;
+              updateTtsUI();
+              scheduleMicResumeAfterTts();
+              if (!isAuto) {
+                showToast('음성 재생을 시작하지 못했습니다.');
+              }
+            }
+            return;
+          }
+
           const utterance = new SpeechSynthesisUtteranceCtor(cleanText);
           utterance.lang = targetLang;
-          utterance.rate = Number(state.settings.ttsRate) || 1;
+          utterance.rate = rate;
           const voice = pickVoiceForLang(targetLang);
           if (voice) {
             utterance.voice = voice;
@@ -3123,8 +3234,13 @@ Clinical Translation Guidelines:
         };
 
         if (wasActive) {
+          state.activeAndroidUttId = null;
           try {
-            SpeechSynthesisApi.cancel();
+            if (hasAndroidTtsBridge) {
+              window.AndroidTTS.stop();
+            } else {
+              SpeechSynthesisApi.cancel();
+            }
           } catch {
             // Ignore cancel errors
           }
@@ -3758,11 +3874,15 @@ Clinical Translation Guidelines:
           const code = event.error;
           if (code === 'aborted') return;
           if (code === 'no-speech') {
-            showToast('음성이 인식되지 않았습니다. 다시 말씀하거나 ‘방금 구간 다시 듣기’를 눌러 주세요.', 2600);
+            const now = Date.now();
+            if (now - state.lastNoSpeechToastAt > 15000) {
+              state.lastNoSpeechToastAt = now;
+              showToast('음성이 인식되지 않았습니다. 다시 말씀하거나 ‘방금 구간 다시 듣기’를 눌러 주세요.', 2400);
+            }
             return;
           }
           if (code === 'not-allowed' || code === 'service-not-allowed') {
-            const inIframe = (() => {
+            const inIframe = !hasAndroidSpeechBridge && (() => {
               try {
                 return window.self !== window.top;
               } catch {
@@ -3778,7 +3898,9 @@ Clinical Translation Guidelines:
               : {
                   severity: 'error',
                   title: '마이크 권한이 거부되었습니다',
-                  message: '브라우저 주소창의 자물쇠/권한 아이콘에서 마이크를 ‘허용’으로 바꾼 뒤 다시 시도해 주세요.',
+                  message: hasAndroidSpeechBridge
+                    ? '안드로이드 설정 > 애플리케이션 > PT 자막 통역 > 권한에서 마이크를 ‘허용’으로 바꾼 뒤 다시 시도해 주세요.'
+                    : '브라우저 주소창의 자물쇠/권한 아이콘에서 마이크를 ‘허용’으로 바꾼 뒤 다시 시도해 주세요.',
                   actionLabel: '다시 시도',
                   onAction: () => {
                     state.runtimeError = null;
@@ -4083,7 +4205,7 @@ Clinical Translation Guidelines:
             </p>
           `;
         } else {
-          const ttsSupported = Boolean(SpeechSynthesisApi && SpeechSynthesisUtteranceCtor);
+          const ttsSupported = isTtsSupported();
           turns.forEach((t, idx) => {
             const item = document.createElement('div');
             item.className = 'history-item';
@@ -4383,7 +4505,7 @@ Clinical Translation Guidelines:
       els.reviewRelistenBtn.addEventListener('click', handleRelisten);
 
       els.liveAutoSpeakBtn.addEventListener('click', () => {
-        if (!SpeechSynthesisApi || !SpeechSynthesisUtteranceCtor) {
+        if (!isTtsSupported()) {
           showToast('이 브라우저에서는 음성 읽어주기를 지원하지 않습니다.');
           return;
         }
