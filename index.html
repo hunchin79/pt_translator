@@ -1,0 +1,2931 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="외국인 환자와의 재활·도수치료 진료 및 상담을 위한 실시간 자막·원문 검수 통역 웹 앱" />
+  <meta name="theme-color" content="#F6F7F5" />
+  <title>PT 자막 통역 · 재활·도수치료 진료 상담</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E6B6B'/%3E%3Cpath d='M8 11h10M13 8v3M10 17l5-6M10 11c1.2 2.8 3.2 5 6 6.5M24 24l-3.8-8-3.8 8M17.8 21h4.8' stroke='%23fff' stroke-width='2.1' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Surface & Neutrals - Calm Daylight Clinical Palette */
+      --bg-canvas: #F4F6F4;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #ECEFED;
+      --bg-elevated: #FFFFFF;
+      --border-hairline: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+
+      /* Text Hierarchy */
+      --text-primary: #111827;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-interim: #788292;
+
+      /* Role Accents: Clinician (KO -> EN) & Patient (EN -> KO) */
+      --ko-en-accent: #0E6B6B;
+      --ko-en-accent-dark: #0A5252;
+      --ko-en-tint: #E9F4F3;
+      --ko-en-text: #0B4F4F;
+
+      --en-ko-accent: #22548A;
+      --en-ko-accent-dark: #193E67;
+      --en-ko-tint: #EAF1F9;
+      --en-ko-text: #1A406B;
+
+      /* Semantic States */
+      --rec-red: #D92D20;
+      --rec-red-dark: #B42318;
+      --rec-red-soft: #FEE4E2;
+      --warn-bg: #FEF6E7;
+      --warn-text: #8A4B08;
+      --warn-border: #F5D59B;
+      --err-bg: #FEF0F0;
+      --err-text: #991B1B;
+      --err-border: #F8C4C4;
+      --ok-bg: #EBF7EE;
+      --ok-text: #166534;
+
+      /* Typography Scale (adjustable via data-font-scale) */
+      --fs-source: 17px;
+      --fs-translation: 21px;
+      --fs-interim: 18px;
+      --lh-source: 1.5;
+      --lh-translation: 1.45;
+
+      /* Radii & Elevation */
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 9999px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12);
+
+      /* Safe Areas */
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-font-scale="large"] {
+      --fs-source: 19px;
+      --fs-translation: 24px;
+      --fs-interim: 20px;
+    }
+
+    html[data-font-scale="xlarge"] {
+      --fs-source: 22px;
+      --fs-translation: 28px;
+      --fs-interim: 23px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background-color: #E7EBE7;
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* Portrait Mobile Shell */
+    .app-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 540px;
+      height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-canvas);
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      flex-shrink: 0;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: calc(10px + var(--safe-top)) 14px 12px;
+      z-index: 20;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--ko-en-accent);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .app-shell[data-direction="en-ko"] .brand-mark {
+      background: var(--en-ko-accent);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.icon-only {
+      width: 36px;
+      padding: 0;
+    }
+
+    .icon-btn.has-alert {
+      position: relative;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    /* Large Manual Turn Switcher */
+    .turn-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 15px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .turn-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 56px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+    }
+
+    .turn-btn:active {
+      transform: scale(0.98);
+    }
+
+    .turn-btn-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .turn-btn-sub {
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.85;
+      line-height: 1.1;
+    }
+
+    .turn-btn[data-dir="ko-en"].active {
+      background: var(--ko-en-accent);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(14, 107, 107, 0.26);
+    }
+
+    .turn-btn[data-dir="en-ko"].active {
+      background: var(--en-ko-accent);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(34, 84, 138, 0.26);
+    }
+
+    /* Diagnostic / Alert Banner */
+    .banner-stack {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 0 14px;
+      z-index: 15;
+    }
+
+    .banner-stack:not(:empty) {
+      padding-top: 10px;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      border: 1px solid transparent;
+    }
+
+    .status-banner.warning {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .status-banner.error {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+    }
+
+    .banner-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .banner-title {
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .banner-action-btn {
+      flex-shrink: 0;
+      align-self: center;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid currentColor;
+      background: rgba(255, 255, 255, 0.65);
+      color: inherit;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Main Subtitle Feed */
+    .feed-container {
+      position: relative;
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(15, 23, 42, 0.18) transparent;
+      padding: 14px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    /* Empty State */
+    .empty-state {
+      margin: auto 0;
+      padding: 20px 18px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .empty-state-title {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .empty-state-desc {
+      margin: 0 0 16px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .guide-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+
+    .guide-badge {
+      flex-shrink: 0;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .guide-badge.ko-en {
+      background: var(--ko-en-tint);
+      color: var(--ko-en-text);
+    }
+
+    .guide-badge.en-ko {
+      background: var(--en-ko-tint);
+      color: var(--en-ko-text);
+    }
+
+    .guide-badge.neutral {
+      background: #E2E8F0;
+      color: #334155;
+    }
+
+    /* Conversation Card */
+    .caption-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      animation: cardEnter 0.2s ease-out;
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--ko-en-tint);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .caption-card[data-direction="en-ko"] .card-header {
+      background: var(--en-ko-tint);
+    }
+
+    .card-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .dir-tag {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ko-en-text);
+      letter-spacing: -0.01em;
+    }
+
+    .caption-card[data-direction="en-ko"] .dir-tag {
+      color: var(--en-ko-text);
+    }
+
+    .meta-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--text-secondary);
+    }
+
+    .card-time {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mini-icon-btn:hover {
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-primary);
+    }
+
+    /* Card Sections */
+    .card-section {
+      padding: 12px 14px;
+    }
+
+    .card-section + .card-section {
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .section-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-muted);
+    }
+
+    .edit-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* Source Text (Tappable for Direct Edit) */
+    .source-display {
+      width: 100%;
+      text-align: left;
+      padding: 6px 8px;
+      margin: -6px -8px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      font-family: inherit;
+      font-size: var(--fs-source);
+      font-weight: 600;
+      line-height: var(--lh-source);
+      color: var(--text-primary);
+      cursor: pointer;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .source-display:hover,
+    .source-display:focus-visible {
+      background: var(--bg-canvas);
+      border-color: var(--border-strong);
+      outline: none;
+    }
+
+    /* Inline Source Editor */
+    .source-editor-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .source-textarea {
+      width: 100%;
+      min-height: 76px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--ko-en-accent);
+      background: #FAFBF9;
+      font-family: inherit;
+      font-size: var(--fs-source);
+      font-weight: 500;
+      line-height: var(--lh-source);
+      color: var(--text-primary);
+      resize: vertical;
+      outline: none;
+    }
+
+    .caption-card[data-direction="en-ko"] .source-textarea {
+      border-color: var(--en-ko-accent);
+    }
+
+    .editor-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn-sm:active {
+      transform: scale(0.97);
+    }
+
+    .btn-sm.secondary {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .btn-sm.primary {
+      background: var(--ko-en-accent);
+      color: #FFFFFF;
+    }
+
+    .caption-card[data-direction="en-ko"] .btn-sm.primary {
+      background: var(--en-ko-accent);
+    }
+
+    /* Translation Display */
+    .translation-section {
+      background: #FCFDFC;
+    }
+
+    .translation-text {
+      margin: 0;
+      font-size: var(--fs-translation);
+      font-weight: 700;
+      line-height: var(--lh-translation);
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .translation-loading {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+
+    .dot-pulse {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .dot-pulse span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      animation: dotFade 1.2s infinite ease-in-out both;
+    }
+
+    .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+    .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes dotFade {
+      0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+      40% { opacity: 1; transform: scale(1); }
+    }
+
+    .translation-error-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--err-bg);
+      color: var(--err-text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .translation-error-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Live Interim Recognition Card */
+    .live-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      border: 1.5px dashed var(--border-strong);
+      padding: 13px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .live-card.visible {
+      display: flex;
+    }
+
+    .live-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--rec-red);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--rec-red);
+      animation: pulseDot 1.3s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .live-trigger-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .live-text-area {
+      font-size: var(--fs-interim);
+      line-height: 1.5;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      min-height: 28px;
+    }
+
+    .live-confirmed {
+      color: var(--text-primary);
+      font-weight: 600;
+      font-style: normal;
+    }
+
+    .live-interim {
+      color: var(--text-interim);
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .live-placeholder {
+      color: var(--text-interim);
+      font-style: italic;
+      font-size: 15px;
+    }
+
+    /* Scroll to Latest Floating Button */
+    .scroll-latest-btn {
+      position: absolute;
+      right: 16px;
+      bottom: 146px;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: rgba(17, 24, 39, 0.9);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+    }
+
+    .scroll-latest-btn.visible {
+      display: inline-flex;
+    }
+
+    /* Bottom Control Dock */
+    .bottom-dock {
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-hairline);
+      padding: 10px 14px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      z-index: 20;
+    }
+
+    /* Manual Text Input Row */
+    .manual-form {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .manual-input {
+      flex: 1;
+      min-height: 44px;
+      max-height: 104px;
+      padding: 10px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15.5px;
+      line-height: 1.4;
+      resize: none;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .manual-input:focus {
+      background: var(--bg-surface);
+      border-color: var(--ko-en-accent);
+    }
+
+    .app-shell[data-direction="en-ko"] .manual-input:focus {
+      border-color: var(--en-ko-accent);
+    }
+
+    .manual-submit-btn {
+      flex-shrink: 0;
+      height: 44px;
+      padding: 0 15px;
+      border-radius: 13px;
+      border: none;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .manual-submit-btn:active {
+      transform: scale(0.96);
+    }
+
+    .manual-submit-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Voice Controls Row */
+    .voice-controls {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .relisten-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 54px;
+      padding: 0 14px;
+      border-radius: 15px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .relisten-btn:active {
+      transform: scale(0.97);
+    }
+
+    .relisten-btn:hover {
+      background: #E2E7E4;
+    }
+
+    .mic-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 54px;
+      padding: 0 18px;
+      border-radius: 15px;
+      border: none;
+      background: var(--ko-en-accent);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(14, 107, 107, 0.24);
+      transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+    }
+
+    .app-shell[data-direction="en-ko"] .mic-btn:not(.listening) {
+      background: var(--en-ko-accent);
+      box-shadow: 0 4px 12px rgba(34, 84, 138, 0.24);
+    }
+
+    .mic-btn:active {
+      transform: scale(0.98);
+    }
+
+    .mic-btn.listening {
+      background: var(--rec-red);
+      box-shadow: 0 4px 16px rgba(217, 45, 32, 0.34);
+    }
+
+    .mic-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(150px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      max-width: calc(100vw - 32px);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(17, 24, 39, 0.92);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      word-break: keep-all;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      background: var(--bg-surface);
+      border-radius: 22px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: sheetUp 0.2s ease-out;
+    }
+
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .field-hint {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .input-control,
+    .select-control {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    .input-control:focus,
+    .select-control:focus {
+      background: var(--bg-surface);
+      border-color: var(--ko-en-accent);
+    }
+
+    .key-input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .key-input-row .input-control {
+      flex: 1;
+    }
+
+    .segmented-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+    }
+
+    .seg-option {
+      height: 38px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-option.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background-color: #CBD5E1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--ko-en-accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .privacy-box {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--ko-en-tint);
+      color: var(--ko-en-text);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .test-result {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .test-result.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .test-result.err {
+      display: block;
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 18px calc(14px + var(--safe-bottom));
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+    }
+
+    .modal-footer-right {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .btn-danger-ghost {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--err-border);
+      background: var(--err-bg);
+      color: var(--err-text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell" data-direction="ko-en">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-top-row">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 8l6 6" /><path d="M4 14l6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" />
+              <path d="M22 22l-5-10-5 10" /><path d="M14 18h6" />
+            </svg>
+          </div>
+          <h1 class="brand-title">PT 자막 통역</h1>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="copyAllBtn" title="전체 대화 복사">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>복사</span>
+          </button>
+          <button type="button" class="icon-btn" id="clearAllBtn" title="전체 지우기">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path><path d="M14 11v6"></path>
+            </svg>
+            <span>지우기</span>
+          </button>
+          <button type="button" class="icon-btn icon-only" id="openSettingsBtn" aria-label="설정 열기" title="설정 및 API 키">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Large Manual Turn Switcher -->
+      <div class="turn-switcher" role="group" aria-label="번역 방향 수동 전환">
+        <button type="button" class="turn-btn active" id="dirKoEnBtn" data-dir="ko-en" aria-pressed="true">
+          <span class="turn-btn-main">한 → 영</span>
+          <span class="turn-btn-sub">치료사 · 끝말 ‘통역’</span>
+        </button>
+        <button type="button" class="turn-btn" id="dirEnKoBtn" data-dir="en-ko" aria-pressed="false">
+          <span class="turn-btn-main">영 → 한</span>
+          <span class="turn-btn-sub">환자 · 끝말 ‘over’</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Diagnostic Banners (Permission / Network / API Key) -->
+    <div class="banner-stack" id="bannerStack" aria-live="polite"></div>
+
+    <!-- Main Subtitle Feed -->
+    <main class="feed-container" id="feedContainer" aria-label="실시간 통역 자막 목록">
+      <section class="empty-state" id="emptyState">
+        <h2 class="empty-state-title">진료·상담 실시간 자막 통역</h2>
+        <p class="empty-state-desc">
+          음성 출력 없이 화면 자막과 원문 검수에 집중합니다. 재활·도수치료 통증 표현과 동작 큐를 자연스럽게 옮깁니다.
+        </p>
+        <ul class="guide-list">
+          <li class="guide-item">
+            <span class="guide-badge ko-en">한 → 영</span>
+            <span>문장 끝에 <strong>“통역”</strong>을 말하면 확정·번역 후 자동으로 <strong>영 → 한</strong>으로 전환됩니다.</span>
+          </li>
+          <li class="guide-item">
+            <span class="guide-badge en-ko">영 → 한</span>
+            <span>문장 끝에 <strong>“over”</strong> 또는 <strong>“오버”</strong>를 말하면 번역 후 <strong>한 → 영</strong>으로 전환됩니다.</span>
+          </li>
+          <li class="guide-item">
+            <span class="guide-badge neutral">원문 검수</span>
+            <span>오인식된 <strong>[원문]</strong>을 탭해 바로 고치고 <strong>‘재번역’</strong>을 누르면 번역만 즉시 갱신됩니다.</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Rendered Cards Host -->
+      <div id="cardsHost" style="display: flex; flex-direction: column; gap: 12px;"></div>
+
+      <!-- Live Interim Caption Card -->
+      <section class="live-card" id="liveCard" aria-live="polite">
+        <div class="live-card-top">
+          <span class="live-indicator">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="liveDirLabel">듣는 중 · 한국어 (한 → 영)</span>
+          </span>
+          <span class="live-trigger-hint" id="liveTriggerHint">끝에 “통역” 말하면 전환</span>
+        </div>
+        <div class="live-text-area" id="liveTextArea">
+          <span class="live-placeholder">말씀하시면 실시간 자막이 여기에 표시됩니다...</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Jump to Latest -->
+    <button type="button" class="scroll-latest-btn" id="scrollLatestBtn">
+      <span>최신 자막으로</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </button>
+
+    <!-- Bottom Thumb-Zone Control Dock -->
+    <footer class="bottom-dock">
+      <form class="manual-form" id="manualForm">
+        <textarea
+          id="manualInput"
+          class="manual-input"
+          rows="1"
+          placeholder="직접 입력 (한 → 영)..."
+          aria-label="수동 원문 입력"
+        ></textarea>
+        <button type="submit" class="manual-submit-btn" id="manualSubmitBtn" disabled>번역</button>
+      </form>
+
+      <div class="voice-controls">
+        <button type="button" class="relisten-btn" id="relistenBtn" title="마이크를 초기화하고 방금 구간을 다시 듣습니다">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span>방금 구간<br />다시 듣기</span>
+        </button>
+
+        <button type="button" class="mic-btn" id="micToggleBtn" aria-pressed="false">
+          <svg id="micIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+          <span id="micBtnLabel">마이크 시작 (한 → 영)</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsModalTitle">번역 API 및 화면 설정</h2>
+        <button type="button" class="icon-btn icon-only" id="closeSettingsBtn" aria-label="설정 닫기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="privacy-box">
+          <strong>개인정보 및 저장 안내</strong><br />
+          • API 키는 이 기기의 브라우저 <code>localStorage</code>에만 저장됩니다.<br />
+          • 음성 오디오 파일은 녹음·저장하지 않으며, 음성 출력(TTS)도 사용하지 않습니다.
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="providerSelect">번역 모델 제공자</label>
+          <select id="providerSelect" class="select-control">
+            <option value="gemini">Google Gemini API (빠름 · 권장)</option>
+            <option value="openai">OpenAI API (GPT)</option>
+            <option value="custom">OpenAI 호환 커스텀 엔드포인트</option>
+          </select>
+        </div>
+
+        <div class="field-group hidden" id="customUrlGroup">
+          <label class="field-label" for="customBaseUrlInput">커스텀 Chat Completions URL</label>
+          <input
+            type="url"
+            id="customBaseUrlInput"
+            class="input-control"
+            placeholder="https://api.example.com/v1/chat/completions"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="modelInput">모델명</label>
+          <input
+            type="text"
+            id="modelInput"
+            class="input-control"
+            placeholder="gemini-2.5-flash"
+            autocomplete="off"
+          />
+          <div class="field-hint" id="modelHint">
+            예: gemini-2.5-flash, gemini-2.0-flash
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="apiKeyInput">API 키</label>
+          <div class="key-input-row">
+            <input
+              type="password"
+              id="apiKeyInput"
+              class="input-control"
+              placeholder="API 키를 입력하세요"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" class="icon-btn" id="toggleKeyVisibilityBtn" title="키 표시/숨김">보기</button>
+          </div>
+          <div class="field-hint">
+            입력한 키는 번역 요청 시 선택한 API 서버로만 직접 전송됩니다.
+          </div>
+        </div>
+
+        <div class="test-result" id="apiTestResult" role="status"></div>
+
+        <div class="field-group">
+          <span class="field-label">자막 글자 크기</span>
+          <div class="segmented-3" role="group" aria-label="글자 크기 선택">
+            <button type="button" class="seg-option" data-scale="normal">보통</button>
+            <button type="button" class="seg-option" data-scale="large">크게</button>
+            <button type="button" class="seg-option" data-scale="xlarge">아주 크게</button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="field-label">키워드 자동 턴 전환</div>
+            <div class="field-hint">한→영 끝말 “통역” / 영→한 끝말 “over · 오버” 감지 시 자동 전환</div>
+          </div>
+          <label class="switch" aria-label="키워드 자동 턴 전환">
+            <input type="checkbox" id="autoSwitchToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-danger-ghost" id="deleteKeyBtn">키 삭제</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn-sm secondary" id="testApiBtn">연결 테스트</button>
+          <button type="button" class="btn-sm primary" id="saveSettingsBtn">저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear All Confirmation Modal -->
+  <div class="modal-backdrop" id="clearConfirmModal" role="dialog" aria-modal="true" aria-labelledby="clearConfirmTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="clearConfirmTitle">전체 자막을 지울까요?</h2>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0; font-size: 15px; line-height: 1.55; color: var(--text-secondary);">
+          화면에 표시된 모든 원문과 번역 기록이 삭제됩니다. 필요한 경우 먼저 <strong>복사</strong> 버튼으로 대화 내용을 저장해 주세요.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn-sm secondary" id="cancelClearBtn">취소</button>
+          <button type="button" class="btn-danger-ghost" id="confirmClearBtn">전체 지우기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. Configuration & Rehabilitation / Manual Therapy System Prompt
+         ===================================================================== */
+      const STORAGE_KEY = 'pt_translator_settings_v1';
+
+      const PROVIDER_DEFAULTS = {
+        gemini: {
+          model: 'gemini-2.5-flash',
+          hint: '예: gemini-2.5-flash (권장), gemini-2.0-flash',
+          keyPlaceholder: 'AIza... (Gemini API 키)',
+        },
+        openai: {
+          model: 'gpt-4o-mini',
+          hint: '예: gpt-4o-mini (권장), gpt-4.1-mini, gpt-4o',
+          keyPlaceholder: 'sk-... (OpenAI API 키)',
+        },
+        custom: {
+          model: 'gpt-4o-mini',
+          hint: '호환 서버에서 지원하는 모델명을 입력하세요',
+          keyPlaceholder: 'API 키 입력',
+        },
+      };
+
+      const PT_SYSTEM_PROMPT = `You are a real-time clinical interpreter specializing in physical therapy, orthopedic rehabilitation, and manual therapy (재활치료·도수치료 전문 통역사).
+
+Your task is to translate short spoken utterances between a Korean physical therapist and an English-speaking patient for live mobile screen captions.
+
+Clinical Translation Guidelines:
+1. Translate musculoskeletal pain, sensation, and movement cues naturally and accurately:
+   - 저림 / 저리다 -> numbness, tingling, or pins and needles (choose the most fitting from context)
+   - 찌릿함 / 찌릿하다 -> sharp zinging pain, electric-like pain, or shooting pain
+   - 당김 / 당기다 -> pulling sensation, tightness, or stretching pull
+   - 뻐근함 / 뻐근하다 -> stiffness, dull ache, or soreness
+   - 묵직함 -> heaviness or deep dull ache
+   - 욱신거림 -> throbbing pain
+   - 시큰거림 -> aching twinge or sore ache
+   - 화끈거림 -> burning sensation
+   - 결림 -> tightness, cramping, or knotted feeling
+   - 가동범위 -> range of motion (ROM)
+   - 힘 빼기 / 힘 빼세요 -> relax, let go of the tension, or let the muscle go completely soft
+   - 골반 고정 -> keep your pelvis still / stabilize your pelvis / don't let your hips shift
+   - 코어 힘 주기 / 복압 유지 -> gently engage your core / softly brace your abs
+   - 날개뼈(견갑골) 내리기·모으기 -> drop your shoulder blades down / draw your shoulder blades together
+   - 보상 움직임 -> compensating movement / compensation
+   - 압통 / 방사통 -> tenderness / radiating pain
+   - 호흡 내쉬기 -> breathe out slowly / exhale gently
+2. Tone & Clarity:
+   - Korean → English (Therapist to Patient): Polite, calm, clear, concise instructional English that a patient can immediately understand during treatment.
+   - English → Korean (Patient to Therapist): Natural, clear, accurate Korean clinical/symptom phrasing (polite 해요체).
+3. Output Format:
+   - Return ONLY the translated text itself.
+   - Do NOT include explanations, labels, quotes, brackets, pronunciation guides, or commentary.
+   - Preserve numbers, anatomical sides (left/right), and pain scales (0-10) accurately.`;
+
+      /* =====================================================================
+         2. Application State
+         ===================================================================== */
+      const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+      const state = {
+        direction: 'ko-en', // 'ko-en' | 'en-ko'
+        lastSpokenDirection: 'ko-en',
+        lastAutoSwitchAt: 0,
+        lastAutoSwitchFromDir: null,
+        lastAutoSwitchWasEmpty: false,
+        isListening: false,
+        recognition: null,
+        sessionId: 0,
+        restartTimer: null,
+        interimTriggerTimer: null,
+        pendingConfirmedText: '',
+        liveInterimText: '',
+        lastCommittedFingerprint: { text: '', time: 0 },
+        cards: [], // { id, direction, sourceText, translatedText, status: 'translating'|'done'|'error', errorMsg, timestamp, switchedByKeyword, edited, editing }
+        autoScrollEnabled: true,
+        runtimeError: null, // { type: 'permission'|'network'|'audio'|'speech', title, message, severity }
+        settings: loadSettings(),
+      };
+
+      function loadSettings() {
+        const defaults = {
+          provider: 'gemini',
+          model: PROVIDER_DEFAULTS.gemini.model,
+          apiKey: '',
+          customBaseUrl: '',
+          fontScale: 'normal',
+          autoSwitch: true,
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          return {
+            provider: ['gemini', 'openai', 'custom'].includes(parsed.provider) ? parsed.provider : defaults.provider,
+            model: typeof parsed.model === 'string' && parsed.model.trim() ? parsed.model.trim() : (PROVIDER_DEFAULTS[parsed.provider]?.model || defaults.model),
+            apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
+            customBaseUrl: typeof parsed.customBaseUrl === 'string' ? parsed.customBaseUrl : '',
+            fontScale: ['normal', 'large', 'xlarge'].includes(parsed.fontScale) ? parsed.fontScale : 'normal',
+            autoSwitch: typeof parsed.autoSwitch === 'boolean' ? parsed.autoSwitch : true,
+          };
+        } catch {
+          return defaults;
+        }
+      }
+
+      function saveSettingsToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings));
+        } catch {
+          showToast('브라우저 저장소(localStorage)에 설정을 저장하지 못했습니다.');
+        }
+      }
+
+      /* =====================================================================
+         3. DOM References
+         ===================================================================== */
+      const els = {
+        appShell: document.getElementById('appShell'),
+        dirKoEnBtn: document.getElementById('dirKoEnBtn'),
+        dirEnKoBtn: document.getElementById('dirEnKoBtn'),
+        copyAllBtn: document.getElementById('copyAllBtn'),
+        clearAllBtn: document.getElementById('clearAllBtn'),
+        openSettingsBtn: document.getElementById('openSettingsBtn'),
+        bannerStack: document.getElementById('bannerStack'),
+        feedContainer: document.getElementById('feedContainer'),
+        emptyState: document.getElementById('emptyState'),
+        cardsHost: document.getElementById('cardsHost'),
+        liveCard: document.getElementById('liveCard'),
+        liveDirLabel: document.getElementById('liveDirLabel'),
+        liveTriggerHint: document.getElementById('liveTriggerHint'),
+        liveTextArea: document.getElementById('liveTextArea'),
+        scrollLatestBtn: document.getElementById('scrollLatestBtn'),
+        manualForm: document.getElementById('manualForm'),
+        manualInput: document.getElementById('manualInput'),
+        manualSubmitBtn: document.getElementById('manualSubmitBtn'),
+        relistenBtn: document.getElementById('relistenBtn'),
+        micToggleBtn: document.getElementById('micToggleBtn'),
+        micBtnLabel: document.getElementById('micBtnLabel'),
+        toast: document.getElementById('toast'),
+        // Settings modal
+        settingsModal: document.getElementById('settingsModal'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        providerSelect: document.getElementById('providerSelect'),
+        customUrlGroup: document.getElementById('customUrlGroup'),
+        customBaseUrlInput: document.getElementById('customBaseUrlInput'),
+        modelInput: document.getElementById('modelInput'),
+        modelHint: document.getElementById('modelHint'),
+        apiKeyInput: document.getElementById('apiKeyInput'),
+        toggleKeyVisibilityBtn: document.getElementById('toggleKeyVisibilityBtn'),
+        apiTestResult: document.getElementById('apiTestResult'),
+        autoSwitchToggle: document.getElementById('autoSwitchToggle'),
+        deleteKeyBtn: document.getElementById('deleteKeyBtn'),
+        testApiBtn: document.getElementById('testApiBtn'),
+        saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+        // Clear confirm modal
+        clearConfirmModal: document.getElementById('clearConfirmModal'),
+        cancelClearBtn: document.getElementById('cancelClearBtn'),
+        confirmClearBtn: document.getElementById('confirmClearBtn'),
+      };
+
+      /* =====================================================================
+         4. Pure Utility & Trigger Keyword Parser
+         ===================================================================== */
+      function getOppositeDirection(dir) {
+        return dir === 'ko-en' ? 'en-ko' : 'ko-en';
+      }
+
+      function getSpeechLang(dir) {
+        return dir === 'ko-en' ? 'ko-KR' : 'en-US';
+      }
+
+      function getDirectionLabel(dir) {
+        return dir === 'ko-en' ? '한 → 영' : '영 → 한';
+      }
+
+      function formatTime(date = new Date()) {
+        return date.toLocaleTimeString('ko-KR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        });
+      }
+
+      /**
+       * Detects trailing turn-switch keywords and removes the trigger word from the text.
+       * - ko-en: trailing '통역'
+       * - en-ko: trailing 'over' (word-bounded, case-insensitive) or '오버'
+       */
+      function parseTriggerWord(rawText, direction, autoSwitchEnabled) {
+        const trimmed = (rawText || '').trim();
+        if (!trimmed || !autoSwitchEnabled) {
+          return { cleanedText: trimmed, triggered: false, triggerWord: null };
+        }
+
+        if (direction === 'ko-en') {
+          const koRegex = /(?:^|[\s,.;:!?~·'"()-])통역[\s.,!?~…·]*$|통역[\s.,!?~…·]*$/;
+          if (koRegex.test(trimmed)) {
+            const cleaned = trimmed
+              .replace(/통역[\s.,!?~…·]*$/, '')
+              .replace(/[\s,·]+$/, '')
+              .trim();
+            return { cleanedText: cleaned, triggered: true, triggerWord: '통역' };
+          }
+        } else {
+          const enOverRegex = /(?:^|[\s,.;:!?~·'"()-])over[\s.,!?~…·]*$/i;
+          const koOverRegex = /오버[\s.,!?~…·]*$/;
+          if (enOverRegex.test(trimmed)) {
+            const cleaned = trimmed
+              .replace(/(?:^|[\s,.;:!?~·'"()-])over[\s.,!?~…·]*$/i, '')
+              .replace(/[\s,·]+$/, '')
+              .trim();
+            return { cleanedText: cleaned, triggered: true, triggerWord: 'over' };
+          }
+          if (koOverRegex.test(trimmed)) {
+            const cleaned = trimmed
+              .replace(/오버[\s.,!?~…·]*$/, '')
+              .replace(/[\s,·]+$/, '')
+              .trim();
+            return { cleanedText: cleaned, triggered: true, triggerWord: '오버' };
+          }
+        }
+
+        return { cleanedText: trimmed, triggered: false, triggerWord: null };
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let toastTimer = null;
+      function showToast(message, durationMs = 2400) {
+        els.toast.textContent = message;
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove('show');
+        }, durationMs);
+      }
+
+      /* =====================================================================
+         5. Diagnostics & Banners
+         ===================================================================== */
+      function renderBanners() {
+        const banners = [];
+
+        if (!SpeechRecognitionCtor) {
+          banners.push({
+            severity: 'warning',
+            title: '이 브라우저는 실시간 음성 인식을 지원하지 않습니다',
+            message: 'Chrome(안드로이드) 또는 Safari(iOS)에서 열어 주세요. 하단 수동 입력란은 지금도 사용할 수 있습니다.',
+          });
+        } else if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+          banners.push({
+            severity: 'warning',
+            title: '보안 연결(HTTPS)이 필요합니다',
+            message: '휴대폰 브라우저에서는 HTTPS 주소로 접속해야 마이크 권한이 정상 작동합니다.',
+          });
+        }
+
+        if (!navigator.onLine) {
+          banners.push({
+            severity: 'error',
+            title: '인터넷 연결이 끊겼습니다',
+            message: '네트워크가 복구되면 번역과 음성 인식을 다시 사용할 수 있습니다.',
+          });
+        }
+
+        if (state.runtimeError) {
+          banners.push(state.runtimeError);
+        }
+
+        if (!state.settings.apiKey.trim()) {
+          banners.push({
+            severity: 'warning',
+            title: '번역 API 키가 설정되지 않았습니다',
+            message: '설정에서 Gemini 또는 OpenAI API 키를 입력하면 실시간 문맥 번역이 시작됩니다.',
+            actionLabel: 'API 키 설정',
+            onAction: openSettingsModal,
+          });
+        }
+
+        els.openSettingsBtn.classList.toggle('has-alert', !state.settings.apiKey.trim());
+        els.bannerStack.innerHTML = '';
+
+        banners.forEach((b) => {
+          const el = document.createElement('div');
+          el.className = `status-banner ${b.severity}`;
+          el.innerHTML = `
+            <div class="banner-body">
+              <div class="banner-title">${escapeHtml(b.title)}</div>
+              <div>${escapeHtml(b.message)}</div>
+            </div>
+          `;
+          if (b.actionLabel && typeof b.onAction === 'function') {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'banner-action-btn';
+            btn.textContent = b.actionLabel;
+            btn.addEventListener('click', b.onAction);
+            el.appendChild(btn);
+          }
+          els.bannerStack.appendChild(el);
+        });
+      }
+
+      /* =====================================================================
+         6. Translation API Client (Gemini / OpenAI / Custom)
+         ===================================================================== */
+      function buildRecentContext(excludeCardId) {
+        const completed = state.cards
+          .filter((c) => c.id !== excludeCardId && c.status === 'done' && c.translatedText)
+          .slice(-3);
+        if (!completed.length) return '';
+        const lines = completed.map((c) => {
+          const speaker = c.direction === 'ko-en' ? 'Therapist (KO→EN)' : 'Patient (EN→KO)';
+          return `${speaker}: "${c.sourceText}" => "${c.translatedText}"`;
+        });
+        return `Recent consultation context (for pronoun/symptom continuity only — do NOT re-translate this):\n${lines.join('\n')}\n\n`;
+      }
+
+      function buildUserPrompt(text, direction, excludeCardId = null) {
+        const taskLine =
+          direction === 'ko-en'
+            ? 'Translate the following Korean physical therapist utterance into natural, clear English:'
+            : 'Translate the following English patient utterance into natural, accurate Korean (해요체):';
+        const contextBlock = buildRecentContext(excludeCardId);
+        return `${contextBlock}${taskLine}\n\n${text}`;
+      }
+
+      async function requestTranslation(text, direction, options = {}) {
+        const {
+          excludeCardId = null,
+          overrideSettings = null,
+        } = options;
+
+        const cfg = overrideSettings || state.settings;
+        const apiKey = (cfg.apiKey || '').trim();
+        if (!apiKey) {
+          const err = new Error('API 키가 설정되지 않았습니다. 우측 상단 설정에서 키를 입력해 주세요.');
+          err.code = 'NO_KEY';
+          throw err;
+        }
+        if (!navigator.onLine) {
+          const err = new Error('네트워크 연결이 없습니다. Wi-Fi 또는 모바일 데이터를 확인해 주세요.');
+          err.code = 'OFFLINE';
+          throw err;
+        }
+
+        const userPrompt = buildUserPrompt(text, direction, excludeCardId);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 18000);
+
+        try {
+          if (cfg.provider === 'gemini') {
+            const model = (cfg.model || PROVIDER_DEFAULTS.gemini.model).trim();
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey,
+              },
+              body: JSON.stringify({
+                systemInstruction: {
+                  parts: [{ text: PT_SYSTEM_PROMPT }],
+                },
+                contents: [
+                  {
+                    role: 'user',
+                    parts: [{ text: userPrompt }],
+                  },
+                ],
+                generationConfig: {
+                  temperature: 0.2,
+                  maxOutputTokens: 512,
+                },
+              }),
+              signal: controller.signal,
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              throw formatApiError(res.status, data?.error?.message || res.statusText);
+            }
+            const out = data?.candidates?.[0]?.content?.parts
+              ?.map((p) => p.text || '')
+              .join('')
+              .trim();
+            if (!out) {
+              throw new Error('번역 응답이 비어 있습니다. 원문을 확인한 뒤 재번역해 주세요.');
+            }
+            return out;
+          } else {
+            const endpoint =
+              cfg.provider === 'custom' && cfg.customBaseUrl.trim()
+                ? cfg.customBaseUrl.trim()
+                : 'https://api.openai.com/v1/chat/completions';
+            const model = (cfg.model || PROVIDER_DEFAULTS.openai.model).trim();
+
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${apiKey}`,
+              },
+              body: JSON.stringify({
+                model,
+                temperature: 0.2,
+                max_tokens: 512,
+                messages: [
+                  { role: 'system', content: PT_SYSTEM_PROMPT },
+                  { role: 'user', content: userPrompt },
+                ],
+              }),
+              signal: controller.signal,
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              throw formatApiError(res.status, data?.error?.message || res.statusText);
+            }
+            const out = data?.choices?.[0]?.message?.content?.trim();
+            if (!out) {
+              throw new Error('번역 응답이 비어 있습니다. 원문을 확인한 뒤 재번역해 주세요.');
+            }
+            return out;
+          }
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            throw new Error('번역 응답 시간이 초과되었습니다. 네트워크 상태를 확인 후 다시 시도해 주세요.');
+          }
+          if (err instanceof TypeError) {
+            throw new Error('네트워크 오류 또는 CORS 차단으로 API 서버에 연결할 수 없습니다.');
+          }
+          throw err;
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      }
+
+      function formatApiError(status, detail) {
+        const msg = String(detail || '');
+        if (
+          status === 401 ||
+          status === 403 ||
+          (status === 400 && /api key not valid|invalid api key|api_key_invalid/i.test(msg))
+        ) {
+          const err = new Error('API 키가 올바르지 않거나 인증에 실패했습니다. 설정에서 키를 다시 확인해 주세요.');
+          err.isAuthError = true;
+          return err;
+        }
+        if (status === 404) {
+          return new Error('선택한 모델명 또는 엔드포인트를 찾을 수 없습니다. 설정에서 모델명을 확인해 주세요.');
+        }
+        if (status === 429) {
+          return new Error('API 호출 한도(Rate Limit)를 초과했습니다. 잠시 후 다시 번역해 주세요.');
+        }
+        return new Error(`번역 API 오류 (${status}): ${msg || '요청을 처리하지 못했습니다.'}`);
+      }
+
+      /* =====================================================================
+         7. Cards Management, Inline Editing & Re-translation
+         ===================================================================== */
+      function createAndTranslateCard(sourceText, direction, meta = {}) {
+        const cleaned = sourceText.trim();
+        if (!cleaned) return null;
+
+        // Deduplicate rapid double commits from mobile SpeechRecognition quirks
+        const now = Date.now();
+        if (
+          !meta.manual &&
+          state.lastCommittedFingerprint.text === cleaned &&
+          now - state.lastCommittedFingerprint.time < 1800
+        ) {
+          return null;
+        }
+        state.lastCommittedFingerprint = { text: cleaned, time: now };
+
+        const card = {
+          id: `card_${now}_${Math.random().toString(36).slice(2, 7)}`,
+          direction,
+          sourceText: cleaned,
+          translatedText: '',
+          status: 'translating',
+          errorMsg: '',
+          timestamp: formatTime(),
+          switchedByKeyword: meta.triggerWord || null,
+          edited: false,
+          editing: false,
+        };
+
+        state.cards.push(card);
+        state.lastSpokenDirection = direction;
+        renderCards();
+        scrollToLatest(true);
+        translateCard(card.id);
+        return card;
+      }
+
+      async function translateCard(cardId) {
+        const card = state.cards.find((c) => c.id === cardId);
+        if (!card) return;
+
+        card.status = 'translating';
+        card.errorMsg = '';
+        renderSingleCard(card);
+
+        try {
+          const translated = await requestTranslation(card.sourceText, card.direction, {
+            excludeCardId: card.id,
+          });
+          // Verify card still exists after async call
+          const current = state.cards.find((c) => c.id === cardId);
+          if (!current) return;
+          current.translatedText = translated;
+          current.status = 'done';
+          current.errorMsg = '';
+          current.isAuthError = false;
+          renderSingleCard(current);
+          scrollToLatest(false);
+        } catch (err) {
+          const current = state.cards.find((c) => c.id === cardId);
+          if (!current) return;
+          current.status = 'error';
+          current.errorMsg = err.message || '번역에 실패했습니다.';
+          current.isAuthError = Boolean(err.isAuthError || err.code === 'NO_KEY');
+          renderSingleCard(current);
+          scrollToLatest(false);
+        }
+      }
+
+      function renderCards() {
+        els.emptyState.classList.toggle('hidden', state.cards.length > 0);
+        els.cardsHost.innerHTML = '';
+        state.cards.forEach((card) => {
+          const node = buildCardElement(card);
+          els.cardsHost.appendChild(node);
+        });
+      }
+
+      function renderSingleCard(card) {
+        const existing = document.getElementById(card.id);
+        const fresh = buildCardElement(card);
+        if (existing) {
+          existing.replaceWith(fresh);
+        } else {
+          els.emptyState.classList.add('hidden');
+          els.cardsHost.appendChild(fresh);
+        }
+      }
+
+      function buildCardElement(card) {
+        const article = document.createElement('article');
+        article.className = 'caption-card';
+        article.id = card.id;
+        article.dataset.direction = card.direction;
+
+        const dirRole = card.direction === 'ko-en' ? '한 → 영 · 치료사' : '영 → 한 · 환자';
+
+        // Header
+        const header = document.createElement('div');
+        header.className = 'card-header';
+        header.innerHTML = `
+          <div class="card-meta-left">
+            <span class="dir-tag">${dirRole}</span>
+            ${card.switchedByKeyword ? `<span class="meta-chip">전환: ${escapeHtml(card.switchedByKeyword)}</span>` : ''}
+            ${card.edited ? `<span class="meta-chip">수정됨</span>` : ''}
+            <span class="card-time">${card.timestamp}</span>
+          </div>
+          <div class="card-meta-right">
+            <button type="button" class="mini-icon-btn" data-action="copy-card" title="이 카드 복사" aria-label="이 카드 복사">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+            <button type="button" class="mini-icon-btn" data-action="delete-card" title="이 카드 삭제" aria-label="이 카드 삭제">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        `;
+
+        // Source Section
+        const sourceSection = document.createElement('div');
+        sourceSection.className = 'card-section';
+
+        if (card.editing) {
+          sourceSection.innerHTML = `
+            <div class="section-label-row">
+              <span class="section-label">[원문 수정]</span>
+              <span class="edit-hint">수정 후 재번역을 누르세요</span>
+            </div>
+            <div class="source-editor-wrap">
+              <textarea class="source-textarea" data-role="edit-textarea" aria-label="원문 수정 입력란">${escapeHtml(card.sourceText)}</textarea>
+              <div class="editor-actions">
+                <button type="button" class="btn-sm secondary" data-action="cancel-edit">취소</button>
+                <button type="button" class="btn-sm primary" data-action="retranslate">재번역</button>
+              </div>
+            </div>
+          `;
+        } else {
+          sourceSection.innerHTML = `
+            <div class="section-label-row">
+              <span class="section-label">[원문]</span>
+              <span class="edit-hint">탭하여 수정</span>
+            </div>
+            <button type="button" class="source-display" data-action="start-edit" title="탭하여 원문 수정">${escapeHtml(card.sourceText)}</button>
+          `;
+        }
+
+        // Translation Section
+        const transSection = document.createElement('div');
+        transSection.className = 'card-section translation-section';
+
+        let transContentHtml = '';
+        if (card.status === 'translating') {
+          transContentHtml = `
+            <div class="translation-loading">
+              <span>번역 중</span>
+              <span class="dot-pulse" aria-hidden="true"><span></span><span></span><span></span></span>
+            </div>
+          `;
+        } else if (card.status === 'error') {
+          transContentHtml = `
+            <div class="translation-error-box">
+              <div>${escapeHtml(card.errorMsg)}</div>
+              <div class="translation-error-actions">
+                <button type="button" class="btn-sm primary" data-action="retry-translate">다시 번역</button>
+                ${(card.isAuthError || !state.settings.apiKey.trim()) ? `<button type="button" class="btn-sm secondary" data-action="open-settings">API 키 설정</button>` : ''}
+              </div>
+            </div>
+          `;
+        } else {
+          transContentHtml = `<p class="translation-text">${escapeHtml(card.translatedText)}</p>`;
+        }
+
+        transSection.innerHTML = `
+          <div class="section-label-row">
+            <span class="section-label">[번역]</span>
+          </div>
+          ${transContentHtml}
+        `;
+
+        article.appendChild(header);
+        article.appendChild(sourceSection);
+        article.appendChild(transSection);
+
+        // Bind card actions
+        article.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
+
+          if (action === 'start-edit') {
+            card.editing = true;
+            renderSingleCard(card);
+            const ta = document.querySelector(`#${card.id} [data-role="edit-textarea"]`);
+            if (ta) {
+              ta.focus();
+              ta.setSelectionRange(ta.value.length, ta.value.length);
+            }
+          } else if (action === 'cancel-edit') {
+            card.editing = false;
+            renderSingleCard(card);
+          } else if (action === 'retranslate') {
+            const ta = document.querySelector(`#${card.id} [data-role="edit-textarea"]`);
+            const updated = ta ? ta.value.trim() : card.sourceText;
+            if (!updated) {
+              showToast('원문이 비어 있습니다.');
+              return;
+            }
+            const changed = updated !== card.sourceText;
+            card.sourceText = updated;
+            card.editing = false;
+            if (changed) card.edited = true;
+            renderSingleCard(card);
+            translateCard(card.id);
+          } else if (action === 'retry-translate') {
+            translateCard(card.id);
+          } else if (action === 'open-settings') {
+            openSettingsModal();
+          } else if (action === 'copy-card') {
+            const text = `[${dirRole} ${card.timestamp}]\n[원문] ${card.sourceText}\n[번역] ${card.translatedText || '(번역 대기/오류)'}`;
+            copyTextToClipboard(text, '카드 내용을 복사했습니다.');
+          } else if (action === 'delete-card') {
+            state.cards = state.cards.filter((c) => c.id !== card.id);
+            renderCards();
+            showToast('자막 카드를 삭제했습니다.');
+          }
+        });
+
+        return article;
+      }
+
+      /* =====================================================================
+         8. Direction Switching & UI Sync
+         ===================================================================== */
+      function setDirection(newDir, options = {}) {
+        const { fromKeyword = false, silent = false } = options;
+        if (newDir !== 'ko-en' && newDir !== 'en-ko') return;
+
+        const changed = state.direction !== newDir;
+        state.direction = newDir;
+        els.appShell.dataset.direction = newDir;
+
+        const isKoEn = newDir === 'ko-en';
+        els.dirKoEnBtn.classList.toggle('active', isKoEn);
+        els.dirKoEnBtn.setAttribute('aria-pressed', String(isKoEn));
+        els.dirEnKoBtn.classList.toggle('active', !isKoEn);
+        els.dirEnKoBtn.setAttribute('aria-pressed', String(!isKoEn));
+
+        els.manualInput.placeholder = isKoEn
+          ? '한국어 직접 입력 (한 → 영)...'
+          : 'Type English directly (영 → 한)...';
+
+        updateVoiceControlsUI();
+        updateLiveCardUI();
+
+        if (changed) {
+          if (!silent) {
+            showToast(
+              fromKeyword
+                ? `키워드 감지 · ${getDirectionLabel(newDir)} 모드로 전환됨`
+                : `${getDirectionLabel(newDir)} 모드로 전환했습니다`
+            );
+          }
+          if (state.isListening) {
+            restartSpeechSession(true);
+          }
+        }
+      }
+
+      function updateVoiceControlsUI() {
+        const dirLabel = getDirectionLabel(state.direction);
+        els.micToggleBtn.classList.toggle('listening', state.isListening);
+        els.micToggleBtn.setAttribute('aria-pressed', String(state.isListening));
+        els.micToggleBtn.disabled = !SpeechRecognitionCtor;
+
+        if (!SpeechRecognitionCtor) {
+          els.micBtnLabel.textContent = '음성 인식 미지원';
+        } else if (state.isListening) {
+          els.micBtnLabel.textContent = `듣는 중 · 중지 (${dirLabel})`;
+        } else {
+          els.micBtnLabel.textContent = `마이크 시작 (${dirLabel})`;
+        }
+      }
+
+      function updateLiveCardUI() {
+        const isKoEn = state.direction === 'ko-en';
+        els.liveDirLabel.textContent = isKoEn
+          ? '듣는 중 · 한국어 (한 → 영)'
+          : 'Listening · English (영 → 한)';
+        els.liveTriggerHint.textContent = state.settings.autoSwitch
+          ? isKoEn
+            ? '끝말 “통역” → 자동 전환'
+            : 'End with “over” → auto switch'
+          : '수동 전환 모드';
+
+        const showLive = state.isListening || Boolean(state.pendingConfirmedText || state.liveInterimText);
+        els.liveCard.classList.toggle('visible', showLive);
+
+        const confirmed = state.pendingConfirmedText.trim();
+        const interim = state.liveInterimText.trim();
+
+        if (!confirmed && !interim) {
+          els.liveTextArea.innerHTML = `<span class="live-placeholder">${
+            isKoEn
+              ? '말씀하시면 실시간 자막이 여기에 표시됩니다...'
+              : 'Speak naturally — live captions appear here...'
+          }</span>`;
+        } else {
+          const parts = [];
+          if (confirmed) {
+            parts.push(`<span class="live-confirmed">${escapeHtml(confirmed)}</span>`);
+          }
+          if (interim) {
+            parts.push(`<span class="live-interim">${escapeHtml(interim)}</span>`);
+          }
+          els.liveTextArea.innerHTML = parts.join(' ');
+        }
+
+        if (showLive) {
+          scrollToLatest(false);
+        }
+      }
+
+      /* =====================================================================
+         9. Continuous Web Speech API Engine (Mobile-Resilient)
+         ===================================================================== */
+      function clearSpeechTimers() {
+        if (state.restartTimer) {
+          clearTimeout(state.restartTimer);
+          state.restartTimer = null;
+        }
+        if (state.interimTriggerTimer) {
+          clearTimeout(state.interimTriggerTimer);
+          state.interimTriggerTimer = null;
+        }
+      }
+
+      function stopSpeechSession(keepListeningFlag = false) {
+        clearSpeechTimers();
+        state.sessionId += 1;
+        if (!keepListeningFlag) {
+          state.isListening = false;
+        }
+        if (state.recognition) {
+          const oldRec = state.recognition;
+          state.recognition = null;
+          try {
+            oldRec.onresult = null;
+            oldRec.onerror = null;
+            oldRec.onend = null;
+            oldRec.abort();
+          } catch {
+            // Ignore abort errors on already-stopped instances
+          }
+        }
+        state.pendingConfirmedText = '';
+        state.liveInterimText = '';
+        updateVoiceControlsUI();
+        updateLiveCardUI();
+      }
+
+      function startSpeechSession() {
+        if (!SpeechRecognitionCtor) {
+          showToast('이 브라우저에서는 Web Speech API를 지원하지 않습니다.');
+          return;
+        }
+
+        clearSpeechTimers();
+        if (state.recognition) {
+          stopSpeechSession(true);
+        }
+
+        state.isListening = true;
+        state.runtimeError = null;
+        renderBanners();
+
+        const mySessionId = ++state.sessionId;
+        const activeDir = state.direction;
+        const rec = new SpeechRecognitionCtor();
+        rec.lang = getSpeechLang(activeDir);
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        let lastProcessedFinalIndex = -1;
+
+        rec.onresult = (event) => {
+          if (mySessionId !== state.sessionId) return;
+
+          let newlyFinalized = '';
+          let currentInterim = '';
+
+          for (let i = event.resultIndex; i < event.results.length; i += 1) {
+            const res = event.results[i];
+            const transcript = res[0] ? res[0].transcript : '';
+            if (res.isFinal) {
+              if (i > lastProcessedFinalIndex) {
+                lastProcessedFinalIndex = i;
+                newlyFinalized += (newlyFinalized ? ' ' : '') + transcript.trim();
+              }
+            } else {
+              currentInterim += transcript;
+            }
+          }
+
+          if (newlyFinalized) {
+            clearTimeout(state.interimTriggerTimer);
+            state.interimTriggerTimer = null;
+            state.pendingConfirmedText = newlyFinalized;
+            state.liveInterimText = currentInterim.trim();
+            updateLiveCardUI();
+
+            handleFinalizedUtterance(newlyFinalized, activeDir, mySessionId);
+          } else {
+            state.liveInterimText = currentInterim.trim();
+            updateLiveCardUI();
+
+            // Check if interim ends with trigger keyword (mobile Chrome often holds finalization)
+            const previewCheck = parseTriggerWord(
+              state.liveInterimText,
+              activeDir,
+              state.settings.autoSwitch
+            );
+            clearTimeout(state.interimTriggerTimer);
+            if (previewCheck.triggered) {
+              const snapshotText = state.liveInterimText;
+              state.interimTriggerTimer = setTimeout(() => {
+                if (mySessionId !== state.sessionId || !state.isListening) return;
+                if (state.liveInterimText === snapshotText) {
+                  handleFinalizedUtterance(snapshotText, activeDir, mySessionId);
+                }
+              }, 550);
+            }
+          }
+        };
+
+        rec.onerror = (event) => {
+          if (mySessionId !== state.sessionId) return;
+
+          const code = event.error;
+          if (code === 'aborted') {
+            return;
+          }
+          if (code === 'no-speech') {
+            showToast('음성이 인식되지 않았습니다. 다시 말씀하거나 ‘방금 구간 다시 듣기’를 눌러 주세요.', 2600);
+            return;
+          }
+          if (code === 'not-allowed' || code === 'service-not-allowed') {
+            const inIframe = (() => {
+              try {
+                return window.self !== window.top;
+              } catch {
+                return true;
+              }
+            })();
+            state.runtimeError = inIframe
+              ? {
+                  severity: 'error',
+                  title: '미리보기 창에서는 마이크가 차단됩니다',
+                  message: '채팅 미리보기(iframe) 내부에서는 브라우저 보안상 마이크를 켤 수 없습니다. GitHub Pages 등 독립 HTTPS 주소로 열어 주세요.',
+                }
+              : {
+                  severity: 'error',
+                  title: '마이크 권한이 거부되었습니다',
+                  message: '브라우저 주소창의 자물쇠/권한 아이콘에서 마이크를 ‘허용’으로 바꾼 뒤 다시 시도해 주세요.',
+                  actionLabel: '다시 시도',
+                  onAction: () => {
+                    state.runtimeError = null;
+                    renderBanners();
+                    startSpeechSession();
+                  },
+                };
+            stopSpeechSession(false);
+            renderBanners();
+            return;
+          }
+          if (code === 'audio-capture') {
+            state.runtimeError = {
+              severity: 'error',
+              title: '마이크를 찾을 수 없습니다',
+              message: '다른 앱이 마이크를 사용 중인지 확인하거나 기기 마이크 연결을 점검해 주세요.',
+            };
+            stopSpeechSession(false);
+            renderBanners();
+            return;
+          }
+          if (code === 'network') {
+            state.runtimeError = {
+              severity: 'error',
+              title: '음성 인식 네트워크 오류',
+              message: '브라우저 음성 인식 서버 연결이 끊겼습니다. 인터넷 상태를 확인한 뒤 다시 시작해 주세요.',
+              actionLabel: '다시 연결',
+              onAction: () => {
+                state.runtimeError = null;
+                renderBanners();
+                startSpeechSession();
+              },
+            };
+            stopSpeechSession(false);
+            renderBanners();
+            return;
+          }
+
+          showToast(`음성 인식 상태 알림: ${code}`);
+        };
+
+        rec.onend = () => {
+          if (mySessionId !== state.sessionId) return;
+
+          // Flush any lingering interim text if browser cut off abruptly mid-sentence
+          const dangling = state.liveInterimText.trim();
+          state.pendingConfirmedText = '';
+          state.liveInterimText = '';
+          updateLiveCardUI();
+
+          if (dangling && state.isListening) {
+            handleFinalizedUtterance(dangling, activeDir, mySessionId);
+            return;
+          }
+
+          if (state.isListening) {
+            state.restartTimer = setTimeout(() => {
+              if (state.isListening && mySessionId === state.sessionId) {
+                startSpeechSession();
+              }
+            }, 260);
+          } else {
+            updateVoiceControlsUI();
+          }
+        };
+
+        state.recognition = rec;
+        updateVoiceControlsUI();
+        updateLiveCardUI();
+
+        try {
+          rec.start();
+        } catch (err) {
+          // Handle InvalidStateError if browser hasn't finished tearing down previous session
+          state.restartTimer = setTimeout(() => {
+            if (state.isListening && mySessionId === state.sessionId) {
+              startSpeechSession();
+            }
+          }, 350);
+        }
+      }
+
+      function restartSpeechSession(immediate = false) {
+        stopSpeechSession(true);
+        if (immediate) {
+          state.restartTimer = setTimeout(() => {
+            if (state.isListening) startSpeechSession();
+          }, 120);
+        } else {
+          startSpeechSession();
+        }
+      }
+
+      function handleFinalizedUtterance(rawText, utteranceDir, mySessionId) {
+        if (mySessionId !== state.sessionId) return;
+
+        const { cleanedText, triggered, triggerWord } = parseTriggerWord(
+          rawText,
+          utteranceDir,
+          state.settings.autoSwitch
+        );
+
+        state.pendingConfirmedText = '';
+        state.liveInterimText = '';
+        updateLiveCardUI();
+
+        if (cleanedText) {
+          createAndTranslateCard(cleanedText, utteranceDir, { triggerWord });
+        }
+
+        if (triggered) {
+          const nextDir = getOppositeDirection(utteranceDir);
+          state.lastAutoSwitchAt = Date.now();
+          state.lastAutoSwitchFromDir = utteranceDir;
+          state.lastAutoSwitchWasEmpty = !cleanedText;
+
+          // Force clean session stop & switch to opposite language
+          setDirection(nextDir, { fromKeyword: true });
+        }
+      }
+
+      /* =====================================================================
+         10. "방금 구간 다시 듣기" (Re-listen Last Segment)
+         ===================================================================== */
+      function handleRelisten() {
+        if (!SpeechRecognitionCtor) {
+          showToast('음성 인식을 지원하지 않는 브라우저입니다. 아래 입력란을 이용해 주세요.');
+          els.manualInput.focus();
+          return;
+        }
+
+        // If an empty/accidental auto-switch happened within the last 8 seconds, restore prior direction
+        const now = Date.now();
+        if (
+          state.lastAutoSwitchWasEmpty &&
+          state.lastAutoSwitchFromDir &&
+          now - state.lastAutoSwitchAt < 8000
+        ) {
+          state.direction = state.lastAutoSwitchFromDir;
+          state.lastAutoSwitchWasEmpty = false;
+          setDirection(state.direction, { silent: true });
+        }
+
+        state.runtimeError = null;
+        renderBanners();
+        stopSpeechSession(true);
+        state.isListening = true;
+        updateVoiceControlsUI();
+        updateLiveCardUI();
+
+        state.restartTimer = setTimeout(() => {
+          if (state.isListening) {
+            startSpeechSession();
+          }
+        }, 120);
+
+        showToast(`방금 구간 다시 듣기 시작 (${getDirectionLabel(state.direction)})`);
+      }
+
+      /* =====================================================================
+         11. Scroll Management
+         ===================================================================== */
+      function isNearBottom() {
+        const el = els.feedContainer;
+        return el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+      }
+
+      function scrollToLatest(force = false) {
+        if (state.cards.length === 0) {
+          els.scrollLatestBtn.classList.remove('visible');
+          return;
+        }
+        if (force || state.autoScrollEnabled) {
+          requestAnimationFrame(() => {
+            els.feedContainer.scrollTop = els.feedContainer.scrollHeight;
+            els.scrollLatestBtn.classList.remove('visible');
+          });
+        } else {
+          els.scrollLatestBtn.classList.add('visible');
+        }
+      }
+
+      els.feedContainer.addEventListener('scroll', () => {
+        const near = isNearBottom();
+        state.autoScrollEnabled = near;
+        if (near || state.cards.length === 0) {
+          els.scrollLatestBtn.classList.remove('visible');
+        }
+      });
+
+      els.scrollLatestBtn.addEventListener('click', () => {
+        state.autoScrollEnabled = true;
+        scrollToLatest(true);
+      });
+
+      /* =====================================================================
+         12. Manual Input Handling
+         ===================================================================== */
+      function autoResizeManualInput() {
+        els.manualInput.style.height = 'auto';
+        const nextHeight = Math.min(els.manualInput.scrollHeight, 104);
+        els.manualInput.style.height = `${Math.max(44, nextHeight)}px`;
+        els.manualSubmitBtn.disabled = !els.manualInput.value.trim();
+      }
+
+      els.manualInput.addEventListener('input', autoResizeManualInput);
+
+      els.manualInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          els.manualForm.requestSubmit();
+        }
+      });
+
+      els.manualForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = els.manualInput.value.trim();
+        if (!raw) return;
+
+        const activeDir = state.direction;
+        const { cleanedText, triggered, triggerWord } = parseTriggerWord(
+          raw,
+          activeDir,
+          state.settings.autoSwitch
+        );
+
+        els.manualInput.value = '';
+        autoResizeManualInput();
+
+        if (cleanedText) {
+          createAndTranslateCard(cleanedText, activeDir, { manual: true, triggerWord });
+        }
+
+        if (triggered) {
+          setDirection(getOppositeDirection(activeDir), { fromKeyword: true });
+        }
+      });
+
+      /* =====================================================================
+         13. Copy All & Clear All
+         ===================================================================== */
+      async function copyTextToClipboard(text, successMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast(successMsg);
+        } catch {
+          showToast('클립보드 복사에 실패했습니다.');
+        }
+      }
+
+      els.copyAllBtn.addEventListener('click', () => {
+        if (!state.cards.length) {
+          showToast('복사할 자막 내용이 없습니다.');
+          return;
+        }
+        const transcript = state.cards
+          .map((c, idx) => {
+            const label = c.direction === 'ko-en' ? '치료사 (한→영)' : '환자 (영→한)';
+            return `${idx + 1}. [${label} · ${c.timestamp}]\n[원문] ${c.sourceText}\n[번역] ${c.translatedText || '(번역 미완료)'}`;
+          })
+          .join('\n\n');
+        copyTextToClipboard(transcript, `대화 내용 ${state.cards.length}건을 복사했습니다.`);
+      });
+
+      els.clearAllBtn.addEventListener('click', () => {
+        if (!state.cards.length) {
+          showToast('이미 화면이 비어 있습니다.');
+          return;
+        }
+        els.clearConfirmModal.classList.add('open');
+      });
+
+      els.cancelClearBtn.addEventListener('click', () => {
+        els.clearConfirmModal.classList.remove('open');
+      });
+
+      els.clearConfirmModal.addEventListener('click', (e) => {
+        if (e.target === els.clearConfirmModal) {
+          els.clearConfirmModal.classList.remove('open');
+        }
+      });
+
+      els.confirmClearBtn.addEventListener('click', () => {
+        state.cards = [];
+        state.pendingConfirmedText = '';
+        state.liveInterimText = '';
+        renderCards();
+        updateLiveCardUI();
+        els.clearConfirmModal.classList.remove('open');
+        showToast('전체 자막을 지웠습니다.');
+      });
+
+      /* =====================================================================
+         14. Settings Modal Logic
+         ===================================================================== */
+      function syncProviderFields(provider, keepModel = false) {
+        const meta = PROVIDER_DEFAULTS[provider] || PROVIDER_DEFAULTS.gemini;
+        els.customUrlGroup.classList.toggle('hidden', provider !== 'custom');
+        els.modelHint.textContent = meta.hint;
+        els.apiKeyInput.placeholder = meta.keyPlaceholder;
+        if (!keepModel) {
+          els.modelInput.value = meta.model;
+        }
+      }
+
+      function applyFontScale(scale) {
+        document.documentElement.dataset.fontScale = scale;
+        document.querySelectorAll('.seg-option[data-scale]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.scale === scale);
+        });
+      }
+
+      function openSettingsModal() {
+        els.providerSelect.value = state.settings.provider;
+        els.modelInput.value = state.settings.model;
+        els.apiKeyInput.value = state.settings.apiKey;
+        els.apiKeyInput.type = 'password';
+        els.toggleKeyVisibilityBtn.textContent = '보기';
+        els.customBaseUrlInput.value = state.settings.customBaseUrl;
+        els.autoSwitchToggle.checked = state.settings.autoSwitch;
+        syncProviderFields(state.settings.provider, true);
+        applyFontScale(state.settings.fontScale);
+        els.apiTestResult.className = 'test-result';
+        els.apiTestResult.textContent = '';
+        els.settingsModal.classList.add('open');
+      }
+
+      function closeSettingsModal() {
+        els.settingsModal.classList.remove('open');
+      }
+
+      els.openSettingsBtn.addEventListener('click', openSettingsModal);
+      els.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+      els.settingsModal.addEventListener('click', (e) => {
+        if (e.target === els.settingsModal) closeSettingsModal();
+      });
+
+      els.providerSelect.addEventListener('change', () => {
+        syncProviderFields(els.providerSelect.value, false);
+      });
+
+      els.toggleKeyVisibilityBtn.addEventListener('click', () => {
+        const isPw = els.apiKeyInput.type === 'password';
+        els.apiKeyInput.type = isPw ? 'text' : 'password';
+        els.toggleKeyVisibilityBtn.textContent = isPw ? '숨김' : '보기';
+      });
+
+      document.querySelectorAll('.seg-option[data-scale]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.settings.fontScale = btn.dataset.scale;
+          applyFontScale(btn.dataset.scale);
+          saveSettingsToStorage();
+        });
+      });
+
+      els.saveSettingsBtn.addEventListener('click', () => {
+        const provider = els.providerSelect.value;
+        const model = els.modelInput.value.trim() || PROVIDER_DEFAULTS[provider].model;
+        state.settings.provider = provider;
+        state.settings.model = model;
+        state.settings.apiKey = els.apiKeyInput.value.trim();
+        state.settings.customBaseUrl = els.customBaseUrlInput.value.trim();
+        state.settings.autoSwitch = els.autoSwitchToggle.checked;
+
+        saveSettingsToStorage();
+        renderBanners();
+        updateLiveCardUI();
+        closeSettingsModal();
+        showToast('설정을 이 기기(localStorage)에 저장했습니다.');
+      });
+
+      els.deleteKeyBtn.addEventListener('click', () => {
+        state.settings.apiKey = '';
+        els.apiKeyInput.value = '';
+        saveSettingsToStorage();
+        renderBanners();
+        els.apiTestResult.className = 'test-result';
+        els.apiTestResult.textContent = '';
+        showToast('저장된 API 키를 삭제했습니다.');
+      });
+
+      els.testApiBtn.addEventListener('click', async () => {
+        const provider = els.providerSelect.value;
+        const draftSettings = {
+          provider,
+          model: els.modelInput.value.trim() || PROVIDER_DEFAULTS[provider].model,
+          apiKey: els.apiKeyInput.value.trim(),
+          customBaseUrl: els.customBaseUrlInput.value.trim(),
+        };
+
+        els.testApiBtn.disabled = true;
+        els.testApiBtn.textContent = '테스트 중...';
+        els.apiTestResult.className = 'test-result';
+
+        try {
+          const sample = await requestTranslation('어깨에 힘을 빼고 천천히 내려 보세요.', 'ko-en', {
+            overrideSettings: draftSettings,
+          });
+          els.apiTestResult.className = 'test-result ok';
+          els.apiTestResult.textContent = `연결 성공 · 테스트 번역: "${sample}"`;
+        } catch (err) {
+          els.apiTestResult.className = 'test-result err';
+          els.apiTestResult.textContent = err.message || '연결 테스트에 실패했습니다.';
+        } finally {
+          els.testApiBtn.disabled = false;
+          els.testApiBtn.textContent = '연결 테스트';
+        }
+      });
+
+      /* =====================================================================
+         15. Core Event Listeners & Initialization
+         ===================================================================== */
+      els.dirKoEnBtn.addEventListener('click', () => setDirection('ko-en'));
+      els.dirEnKoBtn.addEventListener('click', () => setDirection('en-ko'));
+
+      els.micToggleBtn.addEventListener('click', () => {
+        if (state.isListening) {
+          stopSpeechSession(false);
+          showToast('마이크를 중지했습니다.');
+        } else {
+          startSpeechSession();
+        }
+      });
+
+      els.relistenBtn.addEventListener('click', handleRelisten);
+
+      window.addEventListener('online', () => {
+        if (state.runtimeError?.title?.includes('네트워크')) {
+          state.runtimeError = null;
+        }
+        renderBanners();
+        showToast('네트워크가 다시 연결되었습니다.');
+      });
+
+      window.addEventListener('offline', () => {
+        renderBanners();
+        showToast('네트워크 연결이 끊겼습니다.');
+      });
+
+      // Prevent background orphan mic sessions when tab closes
+      window.addEventListener('beforeunload', () => {
+        if (state.isListening) {
+          stopSpeechSession(false);
+        }
+      });
+
+      // Expose pure helper for automated testing if needed
+      window.__PT_TRANSLATOR__ = {
+        parseTriggerWord,
+        getState: () => ({
+          direction: state.direction,
+          isListening: state.isListening,
+          cardCount: state.cards.length,
+        }),
+      };
+
+      // Initial Boot
+      applyFontScale(state.settings.fontScale);
+      setDirection('ko-en', { silent: true });
+      renderBanners();
+      renderCards();
+    })();
+  </script>
+</body>
+</html>
