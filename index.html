@@ -1463,12 +1463,12 @@
             type="text"
             id="modelInput"
             class="input-control"
-            placeholder="gemini-3-flash-preview"
+            placeholder="gemini-3.5-flash-lite"
             autocomplete="off"
           />
           <div class="model-chips" id="modelChips" aria-label="추천 모델 빠른 선택"></div>
           <div class="field-hint" id="modelHint">
-            예: gemini-3-flash-preview (권장), gemini-3.5-flash-lite, gemini-3.8-flash
+            예: gemini-3.5-flash-lite (초고속 · 권장), gemini-3-flash-preview, gemini-3.8-flash
           </div>
         </div>
 
@@ -1554,9 +1554,9 @@
 
       const PROVIDER_DEFAULTS = {
         gemini: {
-          model: 'gemini-3-flash-preview',
-          chips: ['gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'],
-          hint: '예: gemini-3-flash-preview (권장), gemini-3.5-flash-lite, gemini-3.8-flash',
+          model: 'gemini-3.5-flash-lite',
+          chips: ['gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-3.8-flash'],
+          hint: '예: gemini-3.5-flash-lite (초고속 · 권장), gemini-3-flash-preview, gemini-3.8-flash',
           keyPlaceholder: 'AQ.... 또는 AIza... (Gemini API 키)',
         },
         vertex: {
@@ -1651,9 +1651,16 @@ Clinical Translation Guidelines:
           const provider = ['gemini', 'vertex', 'openai', 'custom'].includes(parsed.provider)
             ? parsed.provider
             : defaults.provider;
+          let model =
+            typeof parsed.model === 'string' && parsed.model.trim()
+              ? parsed.model.trim()
+              : (PROVIDER_DEFAULTS[provider]?.model || defaults.model);
+          if (provider === 'gemini' && model === 'gemini-2.5-flash') {
+            model = PROVIDER_DEFAULTS.gemini.model;
+          }
           return {
             provider,
-            model: typeof parsed.model === 'string' && parsed.model.trim() ? parsed.model.trim() : (PROVIDER_DEFAULTS[provider]?.model || defaults.model),
+            model,
             apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
             customBaseUrl: typeof parsed.customBaseUrl === 'string' ? parsed.customBaseUrl : '',
             fontScale: ['normal', 'large', 'xlarge'].includes(parsed.fontScale) ? parsed.fontScale : 'normal',
@@ -1994,7 +2001,7 @@ Clinical Translation Guidelines:
                     },
                   ];
 
-            const fallbackModels = ['gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'].filter(
+            const fallbackModels = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-3.8-flash'].filter(
               (m) => m !== requestedModel
             );
             const modelsToTry = [requestedModel, ...fallbackModels];
