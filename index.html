@@ -833,8 +833,8 @@
     /* Voice Controls Row */
     .voice-controls {
       display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 8px;
+      grid-template-columns: auto auto 1fr;
+      gap: 7px;
       align-items: stretch;
     }
 
@@ -842,41 +842,86 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       min-height: 52px;
-      padding: 0 13px;
+      padding: 0 10px;
       border-radius: 14px;
       border: 1px solid var(--border-strong);
       background: var(--bg-subtle);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.22;
       cursor: pointer;
       text-align: left;
+      white-space: nowrap;
     }
 
     .relisten-btn:active {
       transform: scale(0.97);
     }
 
+    .live-autospeak-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 54px;
+      min-height: 52px;
+      padding: 0 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .live-autospeak-btn.active {
+      background: var(--ko-en-tint);
+      color: var(--ko-en-text);
+      border-color: rgba(14, 107, 107, 0.28);
+    }
+
+    .app-shell[data-direction="en-ko"] .live-autospeak-btn.active {
+      background: var(--en-ko-tint);
+      color: var(--en-ko-text);
+      border-color: rgba(34, 84, 138, 0.28);
+    }
+
+    .live-autospeak-btn:active {
+      transform: scale(0.97);
+    }
+
+    .live-autospeak-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .mic-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       min-height: 52px;
-      padding: 0 16px;
+      padding: 0 12px;
       border-radius: 14px;
       border: none;
       background: var(--ko-en-accent);
       color: #FFFFFF;
       font-family: inherit;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       letter-spacing: -0.015em;
       cursor: pointer;
+      white-space: nowrap;
       box-shadow: 0 4px 12px rgba(14, 107, 107, 0.24);
       transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
     }
@@ -1719,6 +1764,14 @@
           <span>방금 구간<br />다시 듣기</span>
         </button>
 
+        <button type="button" class="live-autospeak-btn active" id="liveAutoSpeakBtn" aria-pressed="true" title="동시 통역 번역 완료 시 자동 음성 출력 켜기/끄기">
+          <svg id="liveAutoSpeakIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span id="liveAutoSpeakLabel">자동음성</span>
+        </button>
+
         <button type="button" class="mic-btn" id="micToggleBtn" aria-pressed="false">
           <svg id="micIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
@@ -1774,7 +1827,7 @@
         <div class="privacy-box">
           <strong>개인정보 및 저장 안내</strong><br />
           • API 키는 이 기기의 브라우저 <code>localStorage</code>에만 저장됩니다.<br />
-          • 음성 오디오 파일은 녹음·저장하지 않으며, ‘읽어주기’를 눌렀을 때만 기기 음성으로 읽어줍니다.
+          • 음성 오디오 파일은 녹음·저장하지 않으며, ‘검수 번역’에서는 ‘읽어주기’를 눌렀을 때만, ‘동시 통역’에서는 자동음성이 켜져 있을 때 기기 음성으로 읽어줍니다.
         </div>
 
         <div class="field-group">
@@ -1849,6 +1902,17 @@
             <button type="button" class="seg-option" data-tts-rate="1">보통 1.0x</button>
             <button type="button" class="seg-option" data-tts-rate="1.15">빠르게 1.15x</button>
           </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="field-label">동시 통역 자동 음성 출력</div>
+            <div class="field-hint">(동시 통역 탭) 번역 완료 시 화면 표시와 함께 음성으로 바로 읽어줍니다</div>
+          </div>
+          <label class="switch" aria-label="동시 통역 자동 음성 출력">
+            <input type="checkbox" id="liveAutoSpeakToggle" checked />
+            <span class="slider"></span>
+          </label>
         </div>
 
         <div class="toggle-row">
@@ -1971,6 +2035,7 @@ Clinical Translation Guidelines:
           direction: dir,
           sourceText: '',
           translatedText: '',
+          spokenText: '',
           status: 'idle', // 'idle' | 'translating' | 'done' | 'error'
           errorMsg: '',
           isAuthError: false,
@@ -2014,6 +2079,9 @@ Clinical Translation Guidelines:
         currentUtterance: null,
         availableVoices: [],
         ttsStartTimer: null,
+        pausedForTts: false,
+        resumeListeningAfterTts: false,
+        ttsResumeMicTimer: null,
         settings: loadSettings(),
       };
 
@@ -2025,6 +2093,7 @@ Clinical Translation Guidelines:
           customBaseUrl: '',
           fontScale: 'normal',
           ttsRate: 1,
+          liveAutoSpeak: true,
           autoSwitch: true,
         };
         try {
@@ -2050,6 +2119,7 @@ Clinical Translation Guidelines:
             customBaseUrl: typeof parsed.customBaseUrl === 'string' ? parsed.customBaseUrl : '',
             fontScale: ['normal', 'large', 'xlarge'].includes(parsed.fontScale) ? parsed.fontScale : 'normal',
             ttsRate,
+            liveAutoSpeak: typeof parsed.liveAutoSpeak === 'boolean' ? parsed.liveAutoSpeak : true,
             autoSwitch: typeof parsed.autoSwitch === 'boolean' ? parsed.autoSwitch : true,
           };
         } catch {
@@ -2131,6 +2201,9 @@ Clinical Translation Guidelines:
         manualSubmitBtn: document.getElementById('manualSubmitBtn'),
         liveVoiceControls: document.getElementById('liveVoiceControls'),
         relistenBtn: document.getElementById('relistenBtn'),
+        liveAutoSpeakBtn: document.getElementById('liveAutoSpeakBtn'),
+        liveAutoSpeakIcon: document.getElementById('liveAutoSpeakIcon'),
+        liveAutoSpeakLabel: document.getElementById('liveAutoSpeakLabel'),
         micToggleBtn: document.getElementById('micToggleBtn'),
         micBtnLabel: document.getElementById('micBtnLabel'),
         toast: document.getElementById('toast'),
@@ -2152,6 +2225,7 @@ Clinical Translation Guidelines:
         apiKeyInput: document.getElementById('apiKeyInput'),
         toggleKeyVisibilityBtn: document.getElementById('toggleKeyVisibilityBtn'),
         apiTestResult: document.getElementById('apiTestResult'),
+        liveAutoSpeakToggle: document.getElementById('liveAutoSpeakToggle'),
         autoSwitchToggle: document.getElementById('autoSwitchToggle'),
         deleteKeyBtn: document.getElementById('deleteKeyBtn'),
         testApiBtn: document.getElementById('testApiBtn'),
@@ -2750,6 +2824,21 @@ Clinical Translation Guidelines:
           if (state.activeTurn.id === targetTurnId) {
             renderWorkspace();
           }
+
+          // In Simultaneous (live) mode, keep text on screen AND auto-speak aloud when enabled
+          if (
+            state.mode === 'live' &&
+            state.turns.live?.id === targetTurnId &&
+            state.settings.liveAutoSpeak &&
+            SpeechSynthesisApi &&
+            SpeechSynthesisUtteranceCtor
+          ) {
+            const deltaToSpeak = getUnspokenDelta(matchTurn.spokenText, translated);
+            if (deltaToSpeak) {
+              matchTurn.spokenText = translated;
+              speakText(deltaToSpeak, matchTurn.direction, 'current', { allowMicResume: true, isAuto: true });
+            }
+          }
         } catch (err) {
           const matchTurn =
             state.turns.review?.id === targetTurnId
@@ -2770,7 +2859,7 @@ Clinical Translation Guidelines:
       }
 
       /* =====================================================================
-         7b. Read-Aloud TTS Engine (Manual Button Only — Never Auto-Play)
+         7b. Read-Aloud TTS Engine (Manual in Review / Auto+Manual in Live)
          ===================================================================== */
       function loadVoices() {
         if (!SpeechSynthesisApi) return;
@@ -2810,11 +2899,47 @@ Clinical Translation Guidelines:
         return Number.isInteger(r) ? `${r.toFixed(1)}x` : `${r}x`;
       }
 
+      function getUnspokenDelta(prevSpoken, nextTranslated) {
+        const next = String(nextTranslated || '').trim();
+        if (!next) return '';
+        const prev = String(prevSpoken || '').trim();
+        if (!prev) return next;
+        if (next === prev) return '';
+        if (next.startsWith(prev)) {
+          return next.slice(prev.length).trim();
+        }
+        const splitSentences = (s) => s.split(/(?<=[.!?。])\s+/).map((x) => x.trim()).filter(Boolean);
+        const prevSents = splitSentences(prev);
+        const nextSents = splitSentences(next);
+        let common = 0;
+        while (
+          common < prevSents.length &&
+          common < nextSents.length &&
+          normalizeSpeechCompare(prevSents[common]) === normalizeSpeechCompare(nextSents[common])
+        ) {
+          common += 1;
+        }
+        if (common > 0 && common < nextSents.length) {
+          return nextSents.slice(common).join(' ').trim();
+        }
+        if (common >= nextSents.length && nextSents.length > 0) {
+          return '';
+        }
+        return next;
+      }
+
       function getSpeakIconSvg(speaking) {
         if (speaking) {
           return '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"></rect>';
         }
         return '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+      }
+
+      function getAutoSpeakIconSvg(enabled) {
+        if (enabled) {
+          return '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
+        }
+        return '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line>';
       }
 
       function updateTtsUI() {
@@ -2832,6 +2957,13 @@ Clinical Translation Guidelines:
         els.speakBtnIcon.innerHTML = getSpeakIconSvg(speakingCurrent);
         els.speakBtnLabel.textContent = speakingCurrent ? '정지' : '읽어주기';
 
+        const autoOn = supported && Boolean(state.settings.liveAutoSpeak);
+        els.liveAutoSpeakBtn.disabled = !supported;
+        els.liveAutoSpeakBtn.classList.toggle('active', autoOn);
+        els.liveAutoSpeakBtn.setAttribute('aria-pressed', String(autoOn));
+        els.liveAutoSpeakIcon.innerHTML = getAutoSpeakIconSvg(autoOn);
+        els.liveAutoSpeakLabel.textContent = !supported ? '음성없음' : autoOn ? '자동음성' : '음소거';
+
         // Sync history modal play buttons if open
         document.querySelectorAll('.history-speak-btn[data-turn-id]').forEach((btn) => {
           const active = state.isSpeaking && state.speakingId === btn.dataset.turnId;
@@ -2841,10 +2973,43 @@ Clinical Translation Guidelines:
         });
       }
 
-      function stopSpeaking() {
+      function scheduleMicResumeAfterTts() {
+        if (state.ttsResumeMicTimer) {
+          clearTimeout(state.ttsResumeMicTimer);
+          state.ttsResumeMicTimer = null;
+        }
+        if (!state.resumeListeningAfterTts || state.mode !== 'live' || !state.isListening) {
+          state.resumeListeningAfterTts = false;
+          state.pausedForTts = false;
+          updateVoiceControlsUI();
+          return;
+        }
+        state.ttsResumeMicTimer = setTimeout(() => {
+          state.ttsResumeMicTimer = null;
+          const shouldResume =
+            state.resumeListeningAfterTts &&
+            state.mode === 'live' &&
+            state.isListening &&
+            !state.isSpeaking;
+          state.resumeListeningAfterTts = false;
+          state.pausedForTts = false;
+          if (shouldResume) {
+            startSpeechSession();
+          } else {
+            updateVoiceControlsUI();
+          }
+        }, 250);
+      }
+
+      function stopSpeaking(options = {}) {
+        const { skipMicResume = false } = options;
         if (state.ttsStartTimer) {
           clearTimeout(state.ttsStartTimer);
           state.ttsStartTimer = null;
+        }
+        if (state.ttsResumeMicTimer) {
+          clearTimeout(state.ttsResumeMicTimer);
+          state.ttsResumeMicTimer = null;
         }
         if (SpeechSynthesisApi) {
           try {
@@ -2856,29 +3021,52 @@ Clinical Translation Guidelines:
         state.isSpeaking = false;
         state.speakingId = null;
         state.currentUtterance = null;
+        if (skipMicResume) {
+          state.resumeListeningAfterTts = false;
+          state.pausedForTts = false;
+        } else {
+          scheduleMicResumeAfterTts();
+        }
         updateTtsUI();
+        updateVoiceControlsUI();
       }
 
-      function speakText(text, direction, speakingId = 'current') {
+      function speakText(text, direction, speakingId = 'current', options = {}) {
+        const { allowMicResume = false, isAuto = false } = options;
         if (!SpeechSynthesisApi || !SpeechSynthesisUtteranceCtor) {
-          showToast('이 브라우저에서는 음성 읽어주기를 지원하지 않습니다.');
+          if (!isAuto) {
+            showToast('이 브라우저에서는 음성 읽어주기를 지원하지 않습니다.');
+          }
           return;
         }
         const cleanText = String(text || '').trim();
         if (!cleanText) {
-          showToast('읽어줄 번역문이 없습니다.');
+          if (!isAuto) {
+            showToast('읽어줄 번역문이 없습니다.');
+          }
           return;
         }
 
-        // Toggle off if tapping the currently playing item
-        if (state.isSpeaking && state.speakingId === speakingId) {
+        // Toggle off if manually tapping the currently playing item
+        if (!isAuto && state.isSpeaking && state.speakingId === speakingId) {
           stopSpeaking();
           return;
         }
 
-        // CRITICAL: Stop STT first so the mic never transcribes the phone's own speaker output
+        if (state.ttsResumeMicTimer) {
+          clearTimeout(state.ttsResumeMicTimer);
+          state.ttsResumeMicTimer = null;
+        }
+
+        // CRITICAL: Pause/stop STT first so the mic never transcribes the phone's own speaker output
         if (state.isListening) {
-          stopSpeechSession(false);
+          if (allowMicResume && state.mode === 'live') {
+            pauseSpeechForTts();
+          } else {
+            state.resumeListeningAfterTts = false;
+            state.pausedForTts = false;
+            stopSpeechSession(false);
+          }
         }
 
         const wasActive = Boolean(state.isSpeaking || SpeechSynthesisApi.speaking || SpeechSynthesisApi.pending);
@@ -2901,6 +3089,7 @@ Clinical Translation Guidelines:
           state.isSpeaking = true;
           state.speakingId = speakingId;
           updateTtsUI();
+          updateVoiceControlsUI();
 
           utterance.onend = () => {
             if (state.currentUtterance !== utterance) return;
@@ -2908,6 +3097,7 @@ Clinical Translation Guidelines:
             state.speakingId = null;
             state.currentUtterance = null;
             updateTtsUI();
+            scheduleMicResumeAfterTts();
           };
           utterance.onerror = () => {
             if (state.currentUtterance !== utterance) return;
@@ -2915,6 +3105,7 @@ Clinical Translation Guidelines:
             state.speakingId = null;
             state.currentUtterance = null;
             updateTtsUI();
+            scheduleMicResumeAfterTts();
           };
 
           try {
@@ -2924,7 +3115,10 @@ Clinical Translation Guidelines:
             state.speakingId = null;
             state.currentUtterance = null;
             updateTtsUI();
-            showToast('음성 재생을 시작하지 못했습니다.');
+            scheduleMicResumeAfterTts();
+            if (!isAuto) {
+              showToast('음성 재생을 시작하지 못했습니다.');
+            }
           }
         };
 
@@ -2980,7 +3174,7 @@ Clinical Translation Guidelines:
         }
 
         // Live listening pill
-        const showLivePill = state.isListening && (isReview || !state.awaitingNextTurn || !turn.sourceText.trim());
+        const showLivePill = state.isListening && !state.pausedForTts && (isReview || !state.awaitingNextTurn || !turn.sourceText.trim());
         els.livePill.classList.toggle('visible', showLivePill);
         els.editedChip.classList.toggle('hidden', isReview || !turn.edited);
 
@@ -3058,8 +3252,9 @@ Clinical Translation Guidelines:
             ? '위에서 말하거나 직접 입력한 뒤 <strong>영어로 번역</strong>을 누르면 재활·도수치료 문맥에 맞춰 여기에 크게 번역됩니다.'
             : '위에서 말하거나 직접 입력한 뒤 <strong>한국어로 번역</strong>을 누르면 재활·도수치료 문맥에 맞춰 여기에 크게 번역됩니다.';
         } else {
-          els.translationPlaceholder.textContent =
-            '위에서 말하거나 직접 입력한 문장이 재활·도수치료 문맥에 맞춰 여기에 크게 번역됩니다.';
+          els.translationPlaceholder.textContent = state.settings.liveAutoSpeak
+            ? '위에서 말하거나 입력하면 여기에 번역 글이 표시되고, 동시에 음성으로 바로 읽어줍니다.'
+            : '위에서 말하거나 직접 입력한 문장이 재활·도수치료 문맥에 맞춰 여기에 크게 번역됩니다.';
         }
 
         els.translationPlaceholder.classList.toggle('hidden', hasTranslation || isTranslating || isError);
@@ -3088,7 +3283,7 @@ Clinical Translation Guidelines:
         if (newMode !== 'review' && newMode !== 'live') return;
         if (state.mode === newMode) return;
 
-        stopSpeaking();
+        stopSpeaking({ skipMicResume: true });
         if (state.isListening) {
           stopSpeechSession(false);
         }
@@ -3109,7 +3304,7 @@ Clinical Translation Guidelines:
       }
 
       function handleReviewTranslateClick() {
-        stopSpeaking();
+        stopSpeaking({ skipMicResume: true });
 
         const danglingInterim = state.liveInterimText.trim();
         if (state.isListening) {
@@ -3186,6 +3381,7 @@ Clinical Translation Guidelines:
         }
         const changed = updated !== state.activeTurn.sourceText;
         state.activeTurn.sourceText = updated;
+        state.activeTurn.spokenText = '';
         if (changed) state.activeTurn.edited = true;
         state.isEditingSource = false;
         renderWorkspace();
@@ -3196,13 +3392,14 @@ Clinical Translation Guidelines:
       });
 
       els.retryTranslateBtn.addEventListener('click', () => {
+        state.activeTurn.spokenText = '';
         scheduleTranslateActiveTurn(true);
       });
 
       els.errorOpenSettingsBtn.addEventListener('click', openSettingsModal);
 
       els.resetTurnBtn.addEventListener('click', () => {
-        stopSpeaking();
+        stopSpeaking({ skipMicResume: true });
         if (!state.activeTurn.sourceText.trim() && !state.liveInterimText.trim()) {
           showToast('이미 비어 있습니다.');
           return;
@@ -3221,7 +3418,7 @@ Clinical Translation Guidelines:
       });
 
       els.startFreshTurnBtn.addEventListener('click', () => {
-        stopSpeaking();
+        stopSpeaking({ skipMicResume: true });
         if (state.translateDebounceTimer) {
           clearTimeout(state.translateDebounceTimer);
           state.translateDebounceTimer = null;
@@ -3239,7 +3436,7 @@ Clinical Translation Guidelines:
         const { fromKeyword = false, silent = false } = options;
         if (newDir !== 'ko-en' && newDir !== 'en-ko') return;
 
-        stopSpeaking();
+        stopSpeaking({ skipMicResume: true });
 
         const changed = state.direction !== newDir;
         state.direction = newDir;
@@ -3300,6 +3497,8 @@ Clinical Translation Guidelines:
 
         if (!SpeechRecognitionCtor) {
           els.micBtnLabel.textContent = '음성 인식 미지원';
+        } else if (state.isListening && state.pausedForTts) {
+          els.micBtnLabel.textContent = `음성 출력 중 · 중지 (${dirLabel})`;
         } else if (state.isListening) {
           els.micBtnLabel.textContent = `듣는 중 · 중지 (${dirLabel})`;
         } else {
@@ -3340,6 +3539,12 @@ Clinical Translation Guidelines:
         state.sessionId += 1;
         if (!keepListeningFlag) {
           state.isListening = false;
+          state.pausedForTts = false;
+          state.resumeListeningAfterTts = false;
+          if (state.ttsResumeMicTimer) {
+            clearTimeout(state.ttsResumeMicTimer);
+            state.ttsResumeMicTimer = null;
+          }
         }
         if (state.recognition) {
           const oldRec = state.recognition;
@@ -3356,6 +3561,13 @@ Clinical Translation Guidelines:
         state.liveInterimText = '';
         updateVoiceControlsUI();
         renderWorkspace();
+      }
+
+      function pauseSpeechForTts() {
+        if (!state.isListening) return;
+        state.pausedForTts = true;
+        state.resumeListeningAfterTts = true;
+        stopSpeechSession(true);
       }
 
       const isAndroid = /Android/i.test(navigator.userAgent || '');
@@ -3385,13 +3597,15 @@ Clinical Translation Guidelines:
         }
 
         // CRITICAL: Stop TTS before listening so the mic never transcribes speaker output
-        stopSpeaking();
+        stopSpeaking({ skipMicResume: true });
 
         clearSpeechTimers();
         if (state.recognition) {
           stopSpeechSession(true);
         }
 
+        state.pausedForTts = false;
+        state.resumeListeningAfterTts = false;
         state.isListening = true;
         state.runtimeError = null;
         renderBanners();
@@ -3718,7 +3932,7 @@ Clinical Translation Guidelines:
           return;
         }
 
-        stopSpeaking();
+        stopSpeaking({ skipMicResume: true });
 
         const now = Date.now();
         if (
@@ -3734,6 +3948,8 @@ Clinical Translation Guidelines:
         state.runtimeError = null;
         renderBanners();
         stopSpeechSession(true);
+        state.pausedForTts = false;
+        state.resumeListeningAfterTts = false;
         state.isListening = true;
         updateVoiceControlsUI();
         renderWorkspace();
@@ -3949,7 +4165,7 @@ Clinical Translation Guidelines:
       });
 
       els.confirmClearBtn.addEventListener('click', () => {
-        stopSpeaking();
+        stopSpeaking({ skipMicResume: true });
         if (state.translateDebounceTimer) {
           clearTimeout(state.translateDebounceTimer);
           state.translateDebounceTimer = null;
@@ -4023,6 +4239,7 @@ Clinical Translation Guidelines:
         els.apiKeyInput.type = 'password';
         els.toggleKeyVisibilityBtn.textContent = '보기';
         els.customBaseUrlInput.value = state.settings.customBaseUrl;
+        els.liveAutoSpeakToggle.checked = state.settings.liveAutoSpeak;
         els.autoSwitchToggle.checked = state.settings.autoSwitch;
         syncProviderFields(state.settings.provider, true);
         applyFontScale(state.settings.fontScale);
@@ -4078,10 +4295,15 @@ Clinical Translation Guidelines:
         state.settings.model = model;
         state.settings.apiKey = els.apiKeyInput.value.trim();
         state.settings.customBaseUrl = els.customBaseUrlInput.value.trim();
+        state.settings.liveAutoSpeak = els.liveAutoSpeakToggle.checked;
         state.settings.autoSwitch = els.autoSwitchToggle.checked;
 
+        if (!state.settings.liveAutoSpeak && state.mode === 'live' && state.isSpeaking) {
+          stopSpeaking();
+        }
         saveSettingsToStorage();
         renderBanners();
+        renderWorkspace();
         closeSettingsModal();
         showToast('설정을 이 기기(localStorage)에 저장했습니다.');
       });
@@ -4146,6 +4368,7 @@ Clinical Translation Guidelines:
 
       function handleMicToggle() {
         if (state.isListening) {
+          stopSpeaking({ skipMicResume: true });
           stopSpeechSession(false);
           showToast('마이크를 중지했습니다.');
         } else {
@@ -4159,6 +4382,24 @@ Clinical Translation Guidelines:
       els.relistenBtn.addEventListener('click', handleRelisten);
       els.reviewRelistenBtn.addEventListener('click', handleRelisten);
 
+      els.liveAutoSpeakBtn.addEventListener('click', () => {
+        if (!SpeechSynthesisApi || !SpeechSynthesisUtteranceCtor) {
+          showToast('이 브라우저에서는 음성 읽어주기를 지원하지 않습니다.');
+          return;
+        }
+        state.settings.liveAutoSpeak = !state.settings.liveAutoSpeak;
+        saveSettingsToStorage();
+        if (!state.settings.liveAutoSpeak && state.isSpeaking) {
+          stopSpeaking();
+        }
+        renderWorkspace();
+        showToast(
+          state.settings.liveAutoSpeak
+            ? '동시 통역 자동 음성 출력을 켰습니다.'
+            : '동시 통역 자동 음성 출력을 껐습니다.'
+        );
+      });
+
       els.ttsRateBtn.addEventListener('click', () => {
         const order = [1, 0.85, 1.15];
         const idx = order.indexOf(Number(state.settings.ttsRate));
@@ -4170,6 +4411,9 @@ Clinical Translation Guidelines:
 
       els.speakTranslationBtn.addEventListener('click', () => {
         const cur = state.activeTurn;
+        if (!(state.isSpeaking && state.speakingId === 'current')) {
+          cur.spokenText = cur.translatedText;
+        }
         speakText(cur.translatedText, cur.direction, 'current');
       });
 
@@ -4187,7 +4431,7 @@ Clinical Translation Guidelines:
       });
 
       window.addEventListener('beforeunload', () => {
-        stopSpeaking();
+        stopSpeaking({ skipMicResume: true });
         if (state.isListening) {
           stopSpeechSession(false);
         }
@@ -4197,11 +4441,14 @@ Clinical Translation Guidelines:
         parseTriggerWord,
         collapseFinalSegments,
         mergeSpeechText,
+        getUnspokenDelta,
         getState: () => ({
           mode: state.mode,
           direction: state.direction,
           isListening: state.isListening,
+          pausedForTts: state.pausedForTts,
           isSpeaking: state.isSpeaking,
+          liveAutoSpeak: state.settings.liveAutoSpeak,
           ttsRate: state.settings.ttsRate,
           awaitingNextTurn: state.awaitingNextTurn,
           activeSource: state.activeTurn.sourceText,
