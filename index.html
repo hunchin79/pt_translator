@@ -1203,6 +1203,35 @@
       display: block;
       background: var(--err-bg);
       color: var(--err-text);
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .model-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .model-chip {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .model-chip:hover,
+    .model-chip.active {
+      background: var(--ko-en-tint);
+      color: var(--ko-en-text);
+      border-color: var(--ko-en-accent);
     }
 
     .modal-footer {
@@ -1410,7 +1439,8 @@
         <div class="field-group">
           <label class="field-label" for="providerSelect">번역 모델 제공자</label>
           <select id="providerSelect" class="select-control">
-            <option value="gemini">Google Gemini API (빠름 · 권장)</option>
+            <option value="gemini">Google Gemini API (AI Studio · Vertex 자동 호환)</option>
+            <option value="vertex">Google Vertex AI Express (AQ. 키 전용)</option>
             <option value="openai">OpenAI API (GPT)</option>
             <option value="custom">OpenAI 호환 커스텀 엔드포인트</option>
           </select>
@@ -1433,11 +1463,12 @@
             type="text"
             id="modelInput"
             class="input-control"
-            placeholder="gemini-2.5-flash"
+            placeholder="gemini-3-flash-preview"
             autocomplete="off"
           />
+          <div class="model-chips" id="modelChips" aria-label="추천 모델 빠른 선택"></div>
           <div class="field-hint" id="modelHint">
-            예: gemini-2.5-flash, gemini-2.0-flash
+            예: gemini-3-flash-preview (권장), gemini-3.5-flash-lite, gemini-3.8-flash
           </div>
         </div>
 
@@ -1523,17 +1554,26 @@
 
       const PROVIDER_DEFAULTS = {
         gemini: {
-          model: 'gemini-2.5-flash',
-          hint: '예: gemini-2.5-flash (권장), gemini-2.0-flash',
-          keyPlaceholder: 'AIza... (Gemini API 키)',
+          model: 'gemini-3-flash-preview',
+          chips: ['gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'],
+          hint: '예: gemini-3-flash-preview (권장), gemini-3.5-flash-lite, gemini-3.8-flash',
+          keyPlaceholder: 'AQ.... 또는 AIza... (Gemini API 키)',
+        },
+        vertex: {
+          model: 'gemini-3-flash-preview',
+          chips: ['gemini-3-flash-preview', 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'],
+          hint: 'Vertex AI Express(aiplatform) 전용 모델: gemini-3-flash-preview, gemini-3.8-flash',
+          keyPlaceholder: 'AQ.... (Vertex Express API 키)',
         },
         openai: {
           model: 'gpt-4o-mini',
+          chips: ['gpt-4o-mini', 'gpt-4.1-mini', 'gpt-4o'],
           hint: '예: gpt-4o-mini (권장), gpt-4.1-mini, gpt-4o',
           keyPlaceholder: 'sk-... (OpenAI API 키)',
         },
         custom: {
           model: 'gpt-4o-mini',
+          chips: [],
           hint: '호환 서버에서 지원하는 모델명을 입력하세요',
           keyPlaceholder: 'API 키 입력',
         },
@@ -1589,7 +1629,7 @@ Clinical Translation Guidelines:
         pendingConfirmedText: '',
         liveInterimText: '',
         lastCommittedFingerprint: { text: '', time: 0 },
-        cards: [], // { id, direction, sourceText, translatedText, status: 'translating'|'done'|'error', errorMsg, timestamp, switchedByKeyword, edited, editing }
+        cards: [], // { id, direction, sourceText, translatedText, status: 'translating'|'done'|'error', errorMsg, isAuthError, timestamp, switchedByKeyword, edited, editing }
         autoScrollEnabled: true,
         runtimeError: null, // { type: 'permission'|'network'|'audio'|'speech', title, message, severity }
         settings: loadSettings(),
@@ -1608,9 +1648,12 @@ Clinical Translation Guidelines:
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return defaults;
           const parsed = JSON.parse(raw);
+          const provider = ['gemini', 'vertex', 'openai', 'custom'].includes(parsed.provider)
+            ? parsed.provider
+            : defaults.provider;
           return {
-            provider: ['gemini', 'openai', 'custom'].includes(parsed.provider) ? parsed.provider : defaults.provider,
-            model: typeof parsed.model === 'string' && parsed.model.trim() ? parsed.model.trim() : (PROVIDER_DEFAULTS[parsed.provider]?.model || defaults.model),
+            provider,
+            model: typeof parsed.model === 'string' && parsed.model.trim() ? parsed.model.trim() : (PROVIDER_DEFAULTS[provider]?.model || defaults.model),
             apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
             customBaseUrl: typeof parsed.customBaseUrl === 'string' ? parsed.customBaseUrl : '',
             fontScale: ['normal', 'large', 'xlarge'].includes(parsed.fontScale) ? parsed.fontScale : 'normal',
@@ -1662,6 +1705,7 @@ Clinical Translation Guidelines:
         customUrlGroup: document.getElementById('customUrlGroup'),
         customBaseUrlInput: document.getElementById('customBaseUrlInput'),
         modelInput: document.getElementById('modelInput'),
+        modelChips: document.getElementById('modelChips'),
         modelHint: document.getElementById('modelHint'),
         apiKeyInput: document.getElementById('apiKeyInput'),
         toggleKeyVisibilityBtn: document.getElementById('toggleKeyVisibilityBtn'),
@@ -1851,6 +1895,47 @@ Clinical Translation Guidelines:
         return `${contextBlock}${taskLine}\n\n${text}`;
       }
 
+      async function callGoogleGenerateContent(endpoint, apiKey, userPrompt, signal) {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: PT_SYSTEM_PROMPT }],
+            },
+            contents: [
+              {
+                role: 'user',
+                parts: [{ text: userPrompt }],
+              },
+            ],
+            generationConfig: {
+              temperature: 0.2,
+              maxOutputTokens: 1500,
+            },
+          }),
+          signal,
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const reason = data?.error?.details?.[0]?.reason || '';
+          const msg = data?.error?.message || res.statusText || '';
+          throw formatApiError(res.status, msg, reason);
+        }
+        const out = data?.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text || '')
+          .join('')
+          .trim();
+        if (!out) {
+          throw new Error('번역 응답이 비어 있습니다. 원문을 확인한 뒤 재번역해 주세요.');
+        }
+        return out;
+      }
+
       async function requestTranslation(text, direction, options = {}) {
         const {
           excludeCardId = null,
@@ -1872,48 +1957,94 @@ Clinical Translation Guidelines:
 
         const userPrompt = buildUserPrompt(text, direction, excludeCardId);
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 18000);
+        const timeoutId = setTimeout(() => controller.abort(), 22000);
 
         try {
-          if (cfg.provider === 'gemini') {
-            const model = (cfg.model || PROVIDER_DEFAULTS.gemini.model).trim();
-            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-            const res = await fetch(endpoint, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'x-goog-api-key': apiKey,
-              },
-              body: JSON.stringify({
-                systemInstruction: {
-                  parts: [{ text: PT_SYSTEM_PROMPT }],
-                },
-                contents: [
-                  {
-                    role: 'user',
-                    parts: [{ text: userPrompt }],
-                  },
-                ],
-                generationConfig: {
-                  temperature: 0.2,
-                  maxOutputTokens: 512,
-                },
-              }),
-              signal: controller.signal,
-            });
+          if (cfg.provider === 'gemini' || cfg.provider === 'vertex') {
+            const requestedModel = (cfg.model || PROVIDER_DEFAULTS[cfg.provider].model).trim();
+            const isAqKey = apiKey.startsWith('AQ.');
 
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-              throw formatApiError(res.status, data?.error?.message || res.statusText);
+            const endpointBuilders =
+              cfg.provider === 'vertex'
+                ? [
+                    {
+                      provider: 'vertex',
+                      buildUrl: (m) => `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(m)}:generateContent`,
+                    },
+                    {
+                      provider: 'vertex',
+                      buildUrl: (m) => `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${encodeURIComponent(m)}:generateContent`,
+                    },
+                  ]
+                : isAqKey
+                ? [
+                    {
+                      provider: 'gemini',
+                      buildUrl: (m) => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
+                    },
+                    {
+                      provider: 'vertex',
+                      buildUrl: (m) => `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(m)}:generateContent`,
+                    },
+                  ]
+                : [
+                    {
+                      provider: 'gemini',
+                      buildUrl: (m) => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
+                    },
+                  ];
+
+            const fallbackModels = ['gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'].filter(
+              (m) => m !== requestedModel
+            );
+            const modelsToTry = [requestedModel, ...fallbackModels];
+
+            let lastErr = null;
+            for (let mi = 0; mi < modelsToTry.length; mi += 1) {
+              const candidateModel = modelsToTry[mi];
+              let saw404 = false;
+
+              for (let ei = 0; ei < endpointBuilders.length; ei += 1) {
+                const target = endpointBuilders[ei];
+                try {
+                  const out = await callGoogleGenerateContent(
+                    target.buildUrl(candidateModel),
+                    apiKey,
+                    userPrompt,
+                    controller.signal
+                  );
+
+                  // Cache working endpoint/model so subsequent translations succeed on the first try
+                  if (!overrideSettings && (state.settings.provider !== target.provider || state.settings.model !== candidateModel)) {
+                    state.settings.provider = target.provider;
+                    state.settings.model = candidateModel;
+                    saveSettingsToStorage();
+                  }
+                  if (options.onResolved) {
+                    options.onResolved({ provider: target.provider, model: candidateModel });
+                  }
+                  return out;
+                } catch (err) {
+                  lastErr = err;
+                  if (err.httpStatus === 404) {
+                    saw404 = true;
+                  }
+                  const canTryNextEndpoint =
+                    ei + 1 < endpointBuilders.length &&
+                    (err.httpStatus === 404 || err.httpStatus === 401 || err.httpStatus === 403);
+                  if (!canTryNextEndpoint) {
+                    break;
+                  }
+                }
+              }
+
+              // Only try fallback models if this model returned 404 (not found / deprecated)
+              if (!saw404) {
+                break;
+              }
             }
-            const out = data?.candidates?.[0]?.content?.parts
-              ?.map((p) => p.text || '')
-              .join('')
-              .trim();
-            if (!out) {
-              throw new Error('번역 응답이 비어 있습니다. 원문을 확인한 뒤 재번역해 주세요.');
-            }
-            return out;
+
+            throw lastErr || new Error('Gemini API 요청에 실패했습니다.');
           } else {
             const endpoint =
               cfg.provider === 'custom' && cfg.customBaseUrl.trim()
@@ -1930,7 +2061,7 @@ Clinical Translation Guidelines:
               body: JSON.stringify({
                 model,
                 temperature: 0.2,
-                max_tokens: 512,
+                max_tokens: 1500,
                 messages: [
                   { role: 'system', content: PT_SYSTEM_PROMPT },
                   { role: 'user', content: userPrompt },
@@ -1962,24 +2093,43 @@ Clinical Translation Guidelines:
         }
       }
 
-      function formatApiError(status, detail) {
+      function formatApiError(status, detail, reason = '') {
         const msg = String(detail || '');
+        if (reason === 'ACCESS_TOKEN_TYPE_UNSUPPORTED') {
+          const err = new Error(
+            'Google AQ. 인증 키가 현재 프로젝트에서 활성화되지 않았습니다(ACCESS_TOKEN_TYPE_UNSUPPORTED). Google Cloud Vertex Express API 키를 발급받거나 OpenAI API 키를 사용해 주세요.'
+          );
+          err.isAuthError = true;
+          err.httpStatus = status;
+          return err;
+        }
         if (
           status === 401 ||
           status === 403 ||
           (status === 400 && /api key not valid|invalid api key|api_key_invalid/i.test(msg))
         ) {
-          const err = new Error('API 키가 올바르지 않거나 인증에 실패했습니다. 설정에서 키를 다시 확인해 주세요.');
+          const err = new Error(
+            `API 키 인증에 실패했습니다(${status}). ${msg ? `사유: ${msg}` : '설정에서 키와 제공자를 다시 확인해 주세요.'}`
+          );
           err.isAuthError = true;
+          err.httpStatus = status;
           return err;
         }
         if (status === 404) {
-          return new Error('선택한 모델명 또는 엔드포인트를 찾을 수 없습니다. 설정에서 모델명을 확인해 주세요.');
+          const err = new Error(
+            `선택한 모델명 또는 엔드포인트를 찾을 수 없습니다(404). ${msg ? `상세: ${msg}` : '추천 모델 칩 중 하나를 눌러 다시 시도해 주세요.'}`
+          );
+          err.httpStatus = 404;
+          return err;
         }
         if (status === 429) {
-          return new Error('API 호출 한도(Rate Limit)를 초과했습니다. 잠시 후 다시 번역해 주세요.');
+          const err = new Error('API 호출 한도(Rate Limit)를 초과했습니다. 잠시 후 다시 번역해 주세요.');
+          err.httpStatus = 429;
+          return err;
         }
-        return new Error(`번역 API 오류 (${status}): ${msg || '요청을 처리하지 못했습니다.'}`);
+        const err = new Error(`번역 API 오류 (${status}): ${msg || '요청을 처리하지 못했습니다.'}`);
+        err.httpStatus = status;
+        return err;
       }
 
       /* =====================================================================
@@ -2759,6 +2909,23 @@ Clinical Translation Guidelines:
       /* =====================================================================
          14. Settings Modal Logic
          ===================================================================== */
+      function renderModelChips(provider) {
+        const meta = PROVIDER_DEFAULTS[provider] || PROVIDER_DEFAULTS.gemini;
+        const currentModel = els.modelInput.value.trim();
+        els.modelChips.innerHTML = '';
+        (meta.chips || []).forEach((modelName) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `model-chip${currentModel === modelName ? ' active' : ''}`;
+          btn.textContent = modelName;
+          btn.addEventListener('click', () => {
+            els.modelInput.value = modelName;
+            renderModelChips(els.providerSelect.value);
+          });
+          els.modelChips.appendChild(btn);
+        });
+      }
+
       function syncProviderFields(provider, keepModel = false) {
         const meta = PROVIDER_DEFAULTS[provider] || PROVIDER_DEFAULTS.gemini;
         els.customUrlGroup.classList.toggle('hidden', provider !== 'custom');
@@ -2767,6 +2934,7 @@ Clinical Translation Guidelines:
         if (!keepModel) {
           els.modelInput.value = meta.model;
         }
+        renderModelChips(provider);
       }
 
       function applyFontScale(scale) {
@@ -2803,6 +2971,10 @@ Clinical Translation Guidelines:
 
       els.providerSelect.addEventListener('change', () => {
         syncProviderFields(els.providerSelect.value, false);
+      });
+
+      els.modelInput.addEventListener('input', () => {
+        renderModelChips(els.providerSelect.value);
       });
 
       els.toggleKeyVisibilityBtn.addEventListener('click', () => {
@@ -2858,12 +3030,22 @@ Clinical Translation Guidelines:
         els.testApiBtn.textContent = '테스트 중...';
         els.apiTestResult.className = 'test-result';
 
+        let resolvedInfo = null;
         try {
           const sample = await requestTranslation('어깨에 힘을 빼고 천천히 내려 보세요.', 'ko-en', {
             overrideSettings: draftSettings,
+            onResolved: (info) => {
+              resolvedInfo = info;
+            },
           });
+          if (resolvedInfo) {
+            els.providerSelect.value = resolvedInfo.provider;
+            els.modelInput.value = resolvedInfo.model;
+            syncProviderFields(resolvedInfo.provider, true);
+          }
           els.apiTestResult.className = 'test-result ok';
-          els.apiTestResult.textContent = `연결 성공 · 테스트 번역: "${sample}"`;
+          const modelNote = resolvedInfo ? ` [${resolvedInfo.model}]` : '';
+          els.apiTestResult.textContent = `연결 성공${modelNote} · 테스트 번역: "${sample}" (하단 '저장'을 눌러 확정하세요)`;
         } catch (err) {
           els.apiTestResult.className = 'test-result err';
           els.apiTestResult.textContent = err.message || '연결 테스트에 실패했습니다.';
