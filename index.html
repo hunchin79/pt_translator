@@ -1643,6 +1643,8 @@ Clinical Translation Guidelines:
         sessionId: 0,
         restartTimer: null,
         interimTriggerTimer: null,
+        translateDebounceTimer: null,
+        lastSpeechCommitAt: 0,
         liveInterimText: '',
         lastCommittedFingerprint: { text: '', time: 0 },
         lastAutoSwitchAt: 0,
@@ -1834,6 +1836,79 @@ Clinical Translation Guidelines:
         }
 
         return { cleanedText: trimmed, triggered: false, triggerWord: null };
+      }
+
+      function normalizeSpeechCompare(str) {
+        return String(str || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      }
+
+      function collapseFinalSegments(segments) {
+        const collapsed = [];
+        for (const raw of segments || []) {
+          const curr = String(raw || '').trim();
+          if (!curr) continue;
+          const currNorm = normalizeSpeechCompare(curr);
+          if (!currNorm) continue;
+
+          if (collapsed.length === 0) {
+            collapsed.push(curr);
+            continue;
+          }
+
+          const prev = collapsed[collapsed.length - 1];
+          const prevNorm = normalizeSpeechCompare(prev);
+
+          if (currNorm === prevNorm) {
+            continue;
+          }
+          if (currNorm.startsWith(prevNorm)) {
+            collapsed[collapsed.length - 1] = curr;
+            continue;
+          }
+          if (prevNorm.startsWith(currNorm)) {
+            continue;
+          }
+
+          // Check word-level suffix/prefix overlap
+          const prevWords = prev.split(/\s+/);
+          const currWords = curr.split(/\s+/);
+          const maxOverlap = Math.min(prevWords.length, currWords.length);
+          let overlapLen = 0;
+          for (let len = maxOverlap; len >= 1; len -= 1) {
+            const prevSuffix = normalizeSpeechCompare(prevWords.slice(-len).join(' '));
+            const currPrefix = normalizeSpeechCompare(currWords.slice(0, len).join(' '));
+            if (prevSuffix === currPrefix) {
+              overlapLen = len;
+              break;
+            }
+          }
+
+          if (overlapLen > 0) {
+            const remaining = currWords.slice(overlapLen);
+            if (remaining.length > 0) {
+              collapsed[collapsed.length - 1] = `${prev} ${remaining.join(' ')}`;
+            }
+          } else {
+            collapsed.push(curr);
+          }
+        }
+        return collapsed.join(' ').trim();
+      }
+
+      function mergeSpeechText(baseText, addition, isRecentCommit = false) {
+        const base = String(baseText || '').trim();
+        const add = String(addition || '').trim();
+        if (!base) return add;
+        if (!add) return base;
+
+        const baseNorm = normalizeSpeechCompare(base);
+        const addNorm = normalizeSpeechCompare(add);
+
+        if (addNorm === baseNorm) return base;
+        if (addNorm.startsWith(baseNorm)) return add;
+        if (isRecentCommit && baseNorm.endsWith(addNorm)) return base;
+
+        return `${base} ${add}`;
       }
 
       function escapeHtml(str) {
@@ -2231,7 +2306,22 @@ Clinical Translation Guidelines:
         turn.sourceText = turn.sourceText ? `${turn.sourceText} ${cleaned}` : cleaned;
         turn.timestamp = formatTime();
         renderWorkspace();
-        translateActiveTurn();
+        scheduleTranslateActiveTurn(Boolean(meta.manual));
+      }
+
+      function scheduleTranslateActiveTurn(immediate = false) {
+        if (state.translateDebounceTimer) {
+          clearTimeout(state.translateDebounceTimer);
+          state.translateDebounceTimer = null;
+        }
+        if (immediate) {
+          translateActiveTurn();
+          return;
+        }
+        state.translateDebounceTimer = setTimeout(() => {
+          state.translateDebounceTimer = null;
+          translateActiveTurn();
+        }, 320);
       }
 
       async function translateActiveTurn() {
@@ -2383,11 +2473,14 @@ Clinical Translation Guidelines:
         if (changed) state.activeTurn.edited = true;
         state.isEditingSource = false;
         renderWorkspace();
-        translateActiveTurn();
+        scheduleTranslateActiveTurn(true);
+        if (state.isListening) {
+          restartSpeechSession(true);
+        }
       });
 
       els.retryTranslateBtn.addEventListener('click', () => {
-        translateActiveTurn();
+        scheduleTranslateActiveTurn(true);
       });
 
       els.errorOpenSettingsBtn.addEventListener('click', openSettingsModal);
@@ -2397,14 +2490,28 @@ Clinical Translation Guidelines:
           showToast('이미 비어 있습니다.');
           return;
         }
+        if (state.translateDebounceTimer) {
+          clearTimeout(state.translateDebounceTimer);
+          state.translateDebounceTimer = null;
+        }
         rotateToFreshTurn(state.direction);
         state.liveInterimText = '';
         renderWorkspace();
+        if (state.isListening) {
+          restartSpeechSession(true);
+        }
         showToast('이전 내용은 기록에 저장하고 새 문장을 준비했습니다.');
       });
 
       els.startFreshTurnBtn.addEventListener('click', () => {
+        if (state.translateDebounceTimer) {
+          clearTimeout(state.translateDebounceTimer);
+          state.translateDebounceTimer = null;
+        }
         rotateToFreshTurn(state.direction);
+        if (state.isListening) {
+          restartSpeechSession(true);
+        }
       });
 
       /* =====================================================================
@@ -2484,6 +2591,9 @@ Clinical Translation Guidelines:
 
       function stopSpeechSession(keepListeningFlag = false) {
         clearSpeechTimers();
+        if (!keepListeningFlag && state.translateDebounceTimer) {
+          scheduleTranslateActiveTurn(true);
+        }
         state.sessionId += 1;
         if (!keepListeningFlag) {
           state.isListening = false;
@@ -2505,6 +2615,26 @@ Clinical Translation Guidelines:
         renderWorkspace();
       }
 
+      const isAndroid = /Android/i.test(navigator.userAgent || '');
+
+      function stripInterimPrefixOverlap(rawInterim, collapsedFinal) {
+        if (!collapsedFinal || !rawInterim) return rawInterim;
+        const interimNorm = normalizeSpeechCompare(rawInterim);
+        const finalNorm = normalizeSpeechCompare(collapsedFinal);
+        if (!interimNorm.startsWith(finalNorm)) return rawInterim;
+
+        // Match normalized prefix word-by-word so whitespace differences don't break slicing
+        const finalWords = collapsedFinal.trim().split(/\s+/);
+        const interimWords = rawInterim.trim().split(/\s+/);
+        if (interimWords.length >= finalWords.length) {
+          const prefixNorm = normalizeSpeechCompare(interimWords.slice(0, finalWords.length).join(' '));
+          if (prefixNorm === finalNorm) {
+            return interimWords.slice(finalWords.length).join(' ').trim();
+          }
+        }
+        return rawInterim.slice(collapsedFinal.length).trim();
+      }
+
       function startSpeechSession() {
         if (!SpeechRecognitionCtor) {
           showToast('이 브라우저에서는 Web Speech API를 지원하지 않습니다.');
@@ -2524,43 +2654,80 @@ Clinical Translation Guidelines:
         const activeDir = state.direction;
         const rec = new SpeechRecognitionCtor();
         rec.lang = getSpeechLang(activeDir);
-        rec.continuous = true;
+        // On Android Chrome / Samsung Internet, continuous=true emits cumulative isFinal duplicates
+        rec.continuous = !isAndroid;
         rec.interimResults = true;
         rec.maxAlternatives = 1;
 
-        let lastProcessedFinalIndex = -1;
+        let sessionBaseText =
+          !state.awaitingNextTurn && state.activeTurn.direction === activeDir
+            ? state.activeTurn.sourceText
+            : '';
+        let sessionCommittedTrigger = false;
 
         rec.onresult = (event) => {
-          if (mySessionId !== state.sessionId) return;
+          if (mySessionId !== state.sessionId || sessionCommittedTrigger) return;
 
-          let newlyFinalized = '';
-          let currentInterim = '';
+          const finalSegments = [];
+          const interimParts = [];
 
-          for (let i = event.resultIndex; i < event.results.length; i += 1) {
+          for (let i = 0; i < event.results.length; i += 1) {
             const res = event.results[i];
             const transcript = res[0] ? res[0].transcript : '';
+            if (!transcript) continue;
             if (res.isFinal) {
-              if (i > lastProcessedFinalIndex) {
-                lastProcessedFinalIndex = i;
-                newlyFinalized += (newlyFinalized ? ' ' : '') + transcript.trim();
-              }
+              finalSegments.push(transcript);
             } else {
-              currentInterim += transcript;
+              interimParts.push(transcript);
             }
           }
 
-          if (newlyFinalized) {
+          const collapsedFinal = collapseFinalSegments(finalSegments);
+          const rawInterim = stripInterimPrefixOverlap(
+            interimParts.join(' ').trim(),
+            collapsedFinal
+          );
+
+          if ((collapsedFinal || rawInterim) && state.awaitingNextTurn) {
+            rotateToFreshTurn(activeDir);
+            sessionBaseText = '';
+          }
+
+          if (collapsedFinal) {
             clearTimeout(state.interimTriggerTimer);
             state.interimTriggerTimer = null;
-            state.liveInterimText = currentInterim.trim();
-            handleFinalizedUtterance(newlyFinalized, activeDir, mySessionId);
-          } else {
-            const interimTrimmed = currentInterim.trim();
-            if (interimTrimmed && state.awaitingNextTurn) {
-              // As soon as the next speaker starts speaking, switch workspace cleanly to their new pane
-              rotateToFreshTurn(activeDir);
+
+            const { cleanedText, triggered } = parseTriggerWord(
+              collapsedFinal,
+              activeDir,
+              state.settings.autoSwitch
+            );
+            const isRecent = Date.now() - state.lastSpeechCommitAt < 3000;
+
+            if (cleanedText) {
+              const nextSource = mergeSpeechText(sessionBaseText, cleanedText, isRecent);
+              if (nextSource !== state.activeTurn.sourceText) {
+                state.activeTurn.sourceText = nextSource;
+                state.activeTurn.timestamp = formatTime();
+                state.lastSpeechCommitAt = Date.now();
+                scheduleTranslateActiveTurn(triggered || isAndroid);
+              }
             }
-            state.liveInterimText = interimTrimmed;
+
+            state.liveInterimText = triggered ? '' : rawInterim;
+            renderWorkspace();
+
+            if (triggered) {
+              sessionCommittedTrigger = true;
+              const nextDir = getOppositeDirection(activeDir);
+              state.lastAutoSwitchAt = Date.now();
+              state.lastAutoSwitchFromDir = activeDir;
+              state.lastAutoSwitchWasEmpty = !cleanedText;
+              setDirection(nextDir, { fromKeyword: true });
+              return;
+            }
+          } else {
+            state.liveInterimText = rawInterim;
             renderWorkspace();
 
             const previewCheck = parseTriggerWord(
@@ -2572,9 +2739,33 @@ Clinical Translation Guidelines:
             if (previewCheck.triggered) {
               const snapshotText = state.liveInterimText;
               state.interimTriggerTimer = setTimeout(() => {
-                if (mySessionId !== state.sessionId || !state.isListening) return;
+                if (mySessionId !== state.sessionId || !state.isListening || sessionCommittedTrigger) {
+                  return;
+                }
                 if (state.liveInterimText === snapshotText) {
-                  handleFinalizedUtterance(snapshotText, activeDir, mySessionId);
+                  sessionCommittedTrigger = true;
+                  const { cleanedText } = parseTriggerWord(
+                    snapshotText,
+                    activeDir,
+                    state.settings.autoSwitch
+                  );
+                  state.liveInterimText = '';
+                  if (cleanedText) {
+                    const isRecent = Date.now() - state.lastSpeechCommitAt < 3000;
+                    const nextSource = mergeSpeechText(sessionBaseText, cleanedText, isRecent);
+                    if (nextSource !== state.activeTurn.sourceText) {
+                      state.activeTurn.sourceText = nextSource;
+                      state.activeTurn.timestamp = formatTime();
+                      state.lastSpeechCommitAt = Date.now();
+                      scheduleTranslateActiveTurn(true);
+                    }
+                  }
+                  renderWorkspace();
+                  const nextDir = getOppositeDirection(activeDir);
+                  state.lastAutoSwitchAt = Date.now();
+                  state.lastAutoSwitchFromDir = activeDir;
+                  state.lastAutoSwitchWasEmpty = !cleanedText;
+                  setDirection(nextDir, { fromKeyword: true });
                 }
               }, 550);
             }
@@ -2654,19 +2845,54 @@ Clinical Translation Guidelines:
 
           const dangling = state.liveInterimText.trim();
           state.liveInterimText = '';
-          renderWorkspace();
 
-          if (dangling && state.isListening) {
-            handleFinalizedUtterance(dangling, activeDir, mySessionId);
-            return;
+          if (dangling && state.isListening && !sessionCommittedTrigger) {
+            const { cleanedText, triggered } = parseTriggerWord(
+              dangling,
+              activeDir,
+              state.settings.autoSwitch
+            );
+            if (cleanedText) {
+              if (state.awaitingNextTurn) {
+                rotateToFreshTurn(activeDir);
+                sessionBaseText = '';
+              }
+              const nextSource = mergeSpeechText(
+                sessionBaseText,
+                cleanedText,
+                Date.now() - state.lastSpeechCommitAt < 3000
+              );
+              if (nextSource !== state.activeTurn.sourceText) {
+                state.activeTurn.sourceText = nextSource;
+                state.activeTurn.timestamp = formatTime();
+                state.lastSpeechCommitAt = Date.now();
+                scheduleTranslateActiveTurn(true);
+              }
+            }
+            if (triggered) {
+              sessionCommittedTrigger = true;
+              const nextDir = getOppositeDirection(activeDir);
+              state.lastAutoSwitchAt = Date.now();
+              state.lastAutoSwitchFromDir = activeDir;
+              state.lastAutoSwitchWasEmpty = !cleanedText;
+              renderWorkspace();
+              setDirection(nextDir, { fromKeyword: true });
+              return;
+            }
           }
 
-          if (state.isListening) {
+          if (state.translateDebounceTimer) {
+            scheduleTranslateActiveTurn(true);
+          }
+
+          renderWorkspace();
+
+          if (state.isListening && mySessionId === state.sessionId) {
             state.restartTimer = setTimeout(() => {
               if (state.isListening && mySessionId === state.sessionId) {
                 startSpeechSession();
               }
-            }, 260);
+            }, isAndroid ? 140 : 260);
           } else {
             updateVoiceControlsUI();
             renderWorkspace();
@@ -2696,32 +2922,6 @@ Clinical Translation Guidelines:
           }, 120);
         } else {
           startSpeechSession();
-        }
-      }
-
-      function handleFinalizedUtterance(rawText, utteranceDir, mySessionId) {
-        if (mySessionId !== state.sessionId) return;
-
-        const { cleanedText, triggered } = parseTriggerWord(
-          rawText,
-          utteranceDir,
-          state.settings.autoSwitch
-        );
-
-        state.liveInterimText = '';
-
-        if (cleanedText) {
-          appendTextToActiveTurn(cleanedText, utteranceDir);
-        } else {
-          renderWorkspace();
-        }
-
-        if (triggered) {
-          const nextDir = getOppositeDirection(utteranceDir);
-          state.lastAutoSwitchAt = Date.now();
-          state.lastAutoSwitchFromDir = utteranceDir;
-          state.lastAutoSwitchWasEmpty = !cleanedText;
-          setDirection(nextDir, { fromKeyword: true });
         }
       }
 
@@ -2801,6 +3001,8 @@ Clinical Translation Guidelines:
 
         if (triggered) {
           setDirection(getOppositeDirection(activeDir), { fromKeyword: true });
+        } else if (state.isListening) {
+          restartSpeechSession(true);
         }
       });
 
@@ -2934,12 +3136,19 @@ Clinical Translation Guidelines:
       });
 
       els.confirmClearBtn.addEventListener('click', () => {
+        if (state.translateDebounceTimer) {
+          clearTimeout(state.translateDebounceTimer);
+          state.translateDebounceTimer = null;
+        }
         state.history = [];
         state.activeTurn = createEmptyTurn(state.direction);
         state.awaitingNextTurn = false;
         state.isEditingSource = false;
         state.liveInterimText = '';
         renderWorkspace();
+        if (state.isListening) {
+          restartSpeechSession(true);
+        }
         els.clearConfirmModal.classList.remove('open');
         showToast('전체 자막과 기록을 지웠습니다.');
       });
@@ -3131,6 +3340,8 @@ Clinical Translation Guidelines:
 
       window.__PT_TRANSLATOR__ = {
         parseTriggerWord,
+        collapseFinalSegments,
+        mergeSpeechText,
         getState: () => ({
           direction: state.direction,
           isListening: state.isListening,
