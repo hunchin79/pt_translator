@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="외국인 환자와의 재활·도수치료 진료 및 상담을 위한 실시간 자막·원문 검수 통역 웹 앱" />
+  <meta name="description" content="외국인 환자와의 재활·도수치료 진료 및 상담을 위한 상하 분할 실시간 자막·원문 검수 통역 웹 앱" />
   <meta name="theme-color" content="#F6F7F5" />
   <title>PT 자막 통역 · 재활·도수치료 진료 상담</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E6B6B'/%3E%3Cpath d='M8 11h10M13 8v3M10 17l5-6M10 11c1.2 2.8 3.2 5 6 6.5M24 24l-3.8-8-3.8 8M17.8 21h4.8' stroke='%23fff' stroke-width='2.1' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
@@ -13,10 +13,9 @@
   <style>
     :root {
       /* Surface & Neutrals - Calm Daylight Clinical Palette */
-      --bg-canvas: #F4F6F4;
+      --bg-canvas: #F3F5F3;
       --bg-surface: #FFFFFF;
       --bg-subtle: #ECEFED;
-      --bg-elevated: #FFFFFF;
       --border-hairline: rgba(15, 23, 42, 0.09);
       --border-strong: rgba(15, 23, 42, 0.16);
 
@@ -24,23 +23,19 @@
       --text-primary: #111827;
       --text-secondary: #475569;
       --text-muted: #64748B;
-      --text-interim: #788292;
+      --text-interim: #7B8596;
 
       /* Role Accents: Clinician (KO -> EN) & Patient (EN -> KO) */
       --ko-en-accent: #0E6B6B;
-      --ko-en-accent-dark: #0A5252;
       --ko-en-tint: #E9F4F3;
       --ko-en-text: #0B4F4F;
 
       --en-ko-accent: #22548A;
-      --en-ko-accent-dark: #193E67;
       --en-ko-tint: #EAF1F9;
       --en-ko-text: #1A406B;
 
       /* Semantic States */
       --rec-red: #D92D20;
-      --rec-red-dark: #B42318;
-      --rec-red-soft: #FEE4E2;
       --warn-bg: #FEF6E7;
       --warn-text: #8A4B08;
       --warn-border: #F5D59B;
@@ -51,20 +46,18 @@
       --ok-text: #166534;
 
       /* Typography Scale (adjustable via data-font-scale) */
-      --fs-source: 17px;
-      --fs-translation: 21px;
-      --fs-interim: 18px;
-      --lh-source: 1.5;
-      --lh-translation: 1.45;
+      --fs-source: 18px;
+      --fs-translation: 22px;
+      --lh-source: 1.55;
+      --lh-translation: 1.48;
 
       /* Radii & Elevation */
       --radius-sm: 10px;
-      --radius-md: 16px;
-      --radius-lg: 22px;
+      --radius-md: 18px;
       --radius-pill: 9999px;
       --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12);
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.14);
 
       /* Safe Areas */
       --safe-top: env(safe-area-inset-top, 0px);
@@ -72,15 +65,13 @@
     }
 
     html[data-font-scale="large"] {
-      --fs-source: 19px;
-      --fs-translation: 24px;
-      --fs-interim: 20px;
+      --fs-source: 20px;
+      --fs-translation: 25px;
     }
 
     html[data-font-scale="xlarge"] {
-      --fs-source: 22px;
-      --fs-translation: 28px;
-      --fs-interim: 23px;
+      --fs-source: 23px;
+      --fs-translation: 29px;
     }
 
     *, *::before, *::after {
@@ -119,7 +110,7 @@
       flex-shrink: 0;
       background-color: var(--bg-surface);
       border-bottom: 1px solid var(--border-hairline);
-      padding: calc(10px + var(--safe-top)) 14px 12px;
+      padding: calc(9px + var(--safe-top)) 12px 10px;
       z-index: 20;
     }
 
@@ -127,21 +118,21 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 8px;
     }
 
     .brand-block {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
     }
 
     .brand-mark {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       background: var(--ko-en-accent);
       color: #FFFFFF;
       display: grid;
@@ -156,7 +147,7 @@
 
     .brand-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text-primary);
@@ -168,7 +159,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -176,17 +167,18 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      height: 36px;
-      padding: 0 10px;
+      gap: 4px;
+      height: 34px;
+      padding: 0 9px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-hairline);
       background: var(--bg-surface);
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
       transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
     }
 
@@ -200,15 +192,29 @@
     }
 
     .icon-btn.icon-only {
-      width: 36px;
+      width: 34px;
       padding: 0;
     }
 
     .icon-btn.has-alert {
-      position: relative;
       color: var(--warn-text);
       background: var(--warn-bg);
       border-color: var(--warn-border);
+    }
+
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Large Manual Turn Switcher */
@@ -217,21 +223,20 @@
       grid-template-columns: 1fr 1fr;
       gap: 6px;
       padding: 4px;
-      border-radius: 15px;
+      border-radius: 14px;
       background-color: var(--bg-subtle);
       border: 1px solid var(--border-hairline);
     }
 
     .turn-btn {
-      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 56px;
-      padding: 8px 10px;
+      min-height: 50px;
+      padding: 6px 8px;
       border: none;
-      border-radius: 11px;
+      border-radius: 10px;
       background: transparent;
       color: var(--text-secondary);
       font-family: inherit;
@@ -244,20 +249,17 @@
     }
 
     .turn-btn-main {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.2;
     }
 
     .turn-btn-sub {
-      margin-top: 3px;
-      font-size: 12px;
+      margin-top: 2px;
+      font-size: 11.5px;
       font-weight: 500;
-      opacity: 0.85;
+      opacity: 0.86;
       line-height: 1.1;
     }
 
@@ -279,12 +281,12 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      padding: 0 14px;
+      padding: 0 12px;
       z-index: 15;
     }
 
     .banner-stack:not(:empty) {
-      padding-top: 10px;
+      padding-top: 8px;
     }
 
     .status-banner {
@@ -292,10 +294,10 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 12px;
-      font-size: 13.5px;
-      line-height: 1.45;
+      font-size: 13px;
+      line-height: 1.42;
       border: 1px solid transparent;
     }
 
@@ -324,269 +326,247 @@
     .banner-action-btn {
       flex-shrink: 0;
       align-self: center;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 8px;
       border: 1px solid currentColor;
       background: rgba(255, 255, 255, 0.65);
       color: inherit;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    /* Main Subtitle Feed */
-    .feed-container {
-      position: relative;
+    /* =====================================================================
+       2-Pane Split Translator Workspace (Top: Source, Bottom: Translation)
+       ===================================================================== */
+    .split-workspace {
       flex: 1;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(15, 23, 42, 0.18) transparent;
-      padding: 14px 14px 20px;
+      min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      scroll-behavior: smooth;
-    }
-
-    /* Empty State */
-    .empty-state {
-      margin: auto 0;
-      padding: 20px 18px;
-      background: var(--bg-surface);
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border-hairline);
-      box-shadow: var(--shadow-xs);
-    }
-
-    .empty-state-title {
-      margin: 0 0 8px;
-      font-size: 19px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
-
-    .empty-state-desc {
-      margin: 0 0 16px;
-      font-size: 14.5px;
-      line-height: 1.55;
-      color: var(--text-secondary);
-    }
-
-    .guide-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .guide-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
+      gap: 8px;
       padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--bg-canvas);
-      font-size: 14px;
-      line-height: 1.45;
-      color: var(--text-primary);
     }
 
-    .guide-badge {
-      flex-shrink: 0;
-      padding: 3px 8px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      margin-top: 1px;
-    }
-
-    .guide-badge.ko-en {
-      background: var(--ko-en-tint);
-      color: var(--ko-en-text);
-    }
-
-    .guide-badge.en-ko {
-      background: var(--en-ko-tint);
-      color: var(--en-ko-text);
-    }
-
-    .guide-badge.neutral {
-      background: #E2E8F0;
-      color: #334155;
-    }
-
-    /* Conversation Card */
-    .caption-card {
+    .translator-pane {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
       background: var(--bg-surface);
       border-radius: var(--radius-md);
       border: 1px solid var(--border-hairline);
       box-shadow: var(--shadow-sm);
       overflow: hidden;
-      animation: cardEnter 0.2s ease-out;
     }
 
-    @keyframes cardEnter {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .source-pane {
+      flex: 1;
     }
 
-    .card-header {
+    .translation-pane {
+      flex: 1.15;
+    }
+
+    .pane-header {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 14px;
-      background: var(--ko-en-tint);
+      padding: 9px 13px;
       border-bottom: 1px solid var(--border-hairline);
+      background: var(--ko-en-tint);
     }
 
-    .caption-card[data-direction="en-ko"] .card-header {
+    .split-workspace[data-pane-dir="en-ko"] .pane-header.source-header {
       background: var(--en-ko-tint);
     }
 
-    .card-meta-left {
+    .pane-header.translation-header {
+      background: #F6F8F7;
+    }
+
+    .pane-title-group {
       display: flex;
       align-items: center;
       gap: 7px;
-      flex-wrap: wrap;
       min-width: 0;
+      flex-wrap: wrap;
     }
 
-    .dir-tag {
-      font-size: 12.5px;
+    .pane-badge {
+      font-size: 12px;
       font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.85);
       color: var(--ko-en-text);
-      letter-spacing: -0.01em;
+      white-space: nowrap;
     }
 
-    .caption-card[data-direction="en-ko"] .dir-tag {
+    .split-workspace[data-pane-dir="en-ko"] .source-header .pane-badge {
       color: var(--en-ko-text);
     }
 
-    .meta-chip {
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.78);
-      color: var(--text-secondary);
-    }
-
-    .card-time {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .card-meta-right {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .mini-icon-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .mini-icon-btn:hover {
-      background: rgba(15, 23, 42, 0.08);
+    .translation-header .pane-badge {
+      background: #E7ECE9;
       color: var(--text-primary);
     }
 
-    /* Card Sections */
-    .card-section {
-      padding: 12px 14px;
-    }
-
-    .card-section + .card-section {
-      border-top: 1px solid var(--border-hairline);
-    }
-
-    .section-label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 5px;
-    }
-
-    .section-label {
-      font-size: 12px;
+    .pane-lang-label {
+      font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.01em;
-      color: var(--text-muted);
+      color: var(--text-primary);
+      white-space: nowrap;
     }
 
-    .edit-hint {
+    .live-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--rec-red-soft, #FEE4E2);
+      color: var(--rec-red);
       font-size: 11.5px;
-      color: var(--text-muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .live-pill.visible {
+      display: inline-flex;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rec-red);
+      animation: pulseDot 1.3s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .status-chip {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
     }
 
-    /* Source Text (Tappable for Direct Edit) */
-    .source-display {
+    .pane-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .pane-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pane-action-btn:hover {
+      background: #FFFFFF;
+      color: var(--text-primary);
+    }
+
+    .pane-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(15, 23, 42, 0.18) transparent;
+      padding: 13px 15px 15px;
+    }
+
+    /* Source Text Display (Tappable to edit) */
+    .source-tap-area {
       width: 100%;
+      height: auto;
       text-align: left;
-      padding: 6px 8px;
-      margin: -6px -8px;
-      border: 1px solid transparent;
-      border-radius: 10px;
+      padding: 0 0 18px;
+      border: none;
       background: transparent;
       font-family: inherit;
       font-size: var(--fs-source);
-      font-weight: 600;
       line-height: var(--lh-source);
       color: var(--text-primary);
       cursor: pointer;
       word-break: keep-all;
       overflow-wrap: anywhere;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      display: block;
     }
 
-    .source-display:hover,
-    .source-display:focus-visible {
-      background: var(--bg-canvas);
-      border-color: var(--border-strong);
-      outline: none;
+    .source-tap-area:focus-visible {
+      outline: 2px solid var(--ko-en-accent);
+      outline-offset: 4px;
+      border-radius: 8px;
     }
 
-    /* Inline Source Editor */
-    .source-editor-wrap {
+    .source-confirmed {
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+    }
+
+    .source-interim {
+      font-weight: 400;
+      font-style: italic;
+      color: var(--text-interim);
+    }
+
+    .pane-placeholder {
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.55;
+      font-weight: 400;
+    }
+
+    .pane-placeholder strong {
+      color: var(--text-primary);
+    }
+
+    /* Inline Source Editor inside Top Pane */
+    .source-editor-box {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      height: 100%;
+      min-height: 110px;
     }
 
     .source-textarea {
+      flex: 1;
       width: 100%;
-      min-height: 76px;
+      min-height: 82px;
       padding: 10px 12px;
-      border-radius: 11px;
+      border-radius: 12px;
       border: 1.5px solid var(--ko-en-accent);
       background: #FAFBF9;
       font-family: inherit;
@@ -594,11 +574,11 @@
       font-weight: 500;
       line-height: var(--lh-source);
       color: var(--text-primary);
-      resize: vertical;
+      resize: none;
       outline: none;
     }
 
-    .caption-card[data-direction="en-ko"] .source-textarea {
+    .split-workspace[data-pane-dir="en-ko"] .source-textarea {
       border-color: var(--en-ko-accent);
     }
 
@@ -607,6 +587,7 @@
       align-items: center;
       justify-content: flex-end;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .btn-sm {
@@ -639,46 +620,45 @@
       color: #FFFFFF;
     }
 
-    .caption-card[data-direction="en-ko"] .btn-sm.primary {
+    .split-workspace[data-pane-dir="en-ko"] .btn-sm.primary {
       background: var(--en-ko-accent);
     }
 
-    /* Translation Display */
-    .translation-section {
-      background: #FCFDFC;
-    }
-
-    .translation-text {
+    /* Translation Pane Content */
+    .translation-output {
       margin: 0;
       font-size: var(--fs-translation);
       font-weight: 700;
       line-height: var(--lh-translation);
-      color: var(--text-primary);
       letter-spacing: -0.015em;
+      color: var(--text-primary);
       word-break: keep-all;
       overflow-wrap: anywhere;
+      white-space: pre-wrap;
     }
 
-    .translation-loading {
+    .translation-loading-inline {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-muted);
-      padding: 4px 0;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ko-en-text);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ko-en-tint);
     }
 
     .dot-pulse {
       display: inline-flex;
-      gap: 4px;
+      gap: 3px;
     }
 
     .dot-pulse span {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
-      background: var(--text-muted);
+      background: currentColor;
       animation: dotFade 1.2s infinite ease-in-out both;
     }
 
@@ -693,13 +673,14 @@
     .translation-error-box {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
+      gap: 9px;
+      padding: 11px 13px;
+      border-radius: 11px;
       background: var(--err-bg);
       color: var(--err-text);
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.48;
+      word-break: keep-all;
     }
 
     .translation-error-actions {
@@ -708,106 +689,43 @@
       flex-wrap: wrap;
     }
 
-    /* Live Interim Recognition Card */
-    .live-card {
-      background: var(--bg-surface);
-      border-radius: var(--radius-md);
-      border: 1.5px dashed var(--border-strong);
-      padding: 13px 14px;
+    /* Turn Waiting Notice Strip */
+    .turn-wait-strip {
       display: none;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .live-card.visible {
-      display: flex;
-    }
-
-    .live-card-top {
-      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-    }
-
-    .live-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--en-ko-tint);
+      color: var(--en-ko-text);
       font-size: 12.5px;
-      font-weight: 700;
-      color: var(--rec-red);
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--rec-red);
-      animation: pulseDot 1.3s infinite ease-in-out;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
-
-    .live-trigger-hint {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .live-text-area {
-      font-size: var(--fs-interim);
-      line-height: 1.5;
+      font-weight: 600;
+      line-height: 1.35;
       word-break: keep-all;
-      overflow-wrap: anywhere;
-      min-height: 28px;
+      flex-shrink: 0;
     }
 
-    .live-confirmed {
-      color: var(--text-primary);
-      font-weight: 600;
-      font-style: normal;
+    .app-shell[data-direction="ko-en"] .turn-wait-strip {
+      background: var(--ko-en-tint);
+      color: var(--ko-en-text);
     }
 
-    .live-interim {
-      color: var(--text-interim);
-      font-style: italic;
-      font-weight: 400;
+    .turn-wait-strip.visible {
+      display: flex;
     }
 
-    .live-placeholder {
-      color: var(--text-interim);
-      font-style: italic;
-      font-size: 15px;
-    }
-
-    /* Scroll to Latest Floating Button */
-    .scroll-latest-btn {
-      position: absolute;
-      right: 16px;
-      bottom: 146px;
-      z-index: 25;
-      display: none;
-      align-items: center;
-      gap: 6px;
-      height: 38px;
-      padding: 0 14px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-strong);
-      background: rgba(17, 24, 39, 0.9);
-      color: #FFFFFF;
+    .turn-wait-new-btn {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid currentColor;
+      background: rgba(255, 255, 255, 0.72);
+      color: inherit;
       font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: var(--shadow-md);
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
-    }
-
-    .scroll-latest-btn.visible {
-      display: inline-flex;
     }
 
     /* Bottom Control Dock */
@@ -815,10 +733,10 @@
       flex-shrink: 0;
       background: var(--bg-surface);
       border-top: 1px solid var(--border-hairline);
-      padding: 10px 14px calc(12px + var(--safe-bottom));
+      padding: 9px 12px calc(10px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
       z-index: 20;
     }
 
@@ -826,20 +744,20 @@
     .manual-form {
       display: flex;
       align-items: flex-end;
-      gap: 8px;
+      gap: 7px;
     }
 
     .manual-input {
       flex: 1;
-      min-height: 44px;
-      max-height: 104px;
-      padding: 10px 13px;
-      border-radius: 13px;
+      min-height: 42px;
+      max-height: 96px;
+      padding: 9px 12px;
+      border-radius: 12px;
       border: 1px solid var(--border-strong);
       background: var(--bg-canvas);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 15.5px;
+      font-size: 15px;
       line-height: 1.4;
       resize: none;
       outline: none;
@@ -857,21 +775,16 @@
 
     .manual-submit-btn {
       flex-shrink: 0;
-      height: 44px;
+      height: 42px;
       padding: 0 15px;
-      border-radius: 13px;
+      border-radius: 12px;
       border: none;
       background: var(--text-primary);
       color: #FFFFFF;
       font-family: inherit;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.1s ease;
-    }
-
-    .manual-submit-btn:active {
-      transform: scale(0.96);
     }
 
     .manual-submit-btn:disabled {
@@ -892,42 +805,37 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-height: 54px;
-      padding: 0 14px;
-      border-radius: 15px;
+      min-height: 52px;
+      padding: 0 13px;
+      border-radius: 14px;
       border: 1px solid var(--border-strong);
       background: var(--bg-subtle);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       line-height: 1.25;
       cursor: pointer;
       text-align: left;
-      transition: background-color 0.15s ease, transform 0.1s ease;
     }
 
     .relisten-btn:active {
       transform: scale(0.97);
     }
 
-    .relisten-btn:hover {
-      background: #E2E7E4;
-    }
-
     .mic-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      min-height: 54px;
-      padding: 0 18px;
-      border-radius: 15px;
+      gap: 8px;
+      min-height: 52px;
+      padding: 0 16px;
+      border-radius: 14px;
       border: none;
       background: var(--ko-en-accent);
       color: #FFFFFF;
       font-family: inherit;
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.015em;
       cursor: pointer;
@@ -959,7 +867,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(150px + var(--safe-bottom));
+      bottom: calc(136px + var(--safe-bottom));
       transform: translateX(-50%) translateY(16px);
       max-width: calc(100vw - 32px);
       padding: 10px 16px;
@@ -1044,7 +952,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
     }
 
     .field-group {
@@ -1092,6 +1000,33 @@
 
     .key-input-row .input-control {
       flex: 1;
+    }
+
+    .model-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .model-chip {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .model-chip:hover,
+    .model-chip.active {
+      background: var(--ko-en-tint);
+      color: var(--ko-en-text);
+      border-color: var(--ko-en-accent);
     }
 
     .segmented-3 {
@@ -1207,33 +1142,6 @@
       word-break: keep-all;
     }
 
-    .model-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 2px;
-    }
-
-    .model-chip {
-      height: 28px;
-      padding: 0 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-surface);
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .model-chip:hover,
-    .model-chip.active {
-      background: var(--ko-en-tint);
-      color: var(--ko-en-text);
-      border-color: var(--ko-en-accent);
-    }
-
     .modal-footer {
       display: flex;
       align-items: center;
@@ -1263,6 +1171,50 @@
       cursor: pointer;
     }
 
+    /* History List inside History Modal */
+    .history-item {
+      border-radius: 13px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    .history-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 11px;
+      background: var(--ko-en-tint);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ko-en-text);
+    }
+
+    .history-item[data-direction="en-ko"] .history-item-head {
+      background: var(--en-ko-tint);
+      color: var(--en-ko-text);
+    }
+
+    .history-item-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+      line-height: 1.48;
+      word-break: keep-all;
+    }
+
+    .history-src {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .history-trn {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -1280,7 +1232,7 @@
       <div class="header-top-row">
         <div class="brand-block">
           <div class="brand-mark" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 8l6 6" /><path d="M4 14l6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" />
               <path d="M22 22l-5-10-5 10" /><path d="M14 18h6" />
             </svg>
@@ -1289,23 +1241,18 @@
         </div>
 
         <div class="header-actions">
+          <button type="button" class="icon-btn" id="openHistoryBtn" title="지난 대화 기록 보기">
+            <span>기록</span>
+            <span class="count-badge" id="historyCountBadge">0</span>
+          </button>
           <button type="button" class="icon-btn" id="copyAllBtn" title="전체 대화 복사">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
             <span>복사</span>
           </button>
           <button type="button" class="icon-btn" id="clearAllBtn" title="전체 지우기">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="3 6 5 6 21 6"></polyline>
-              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-              <path d="M10 11v6"></path><path d="M14 11v6"></path>
-            </svg>
             <span>지우기</span>
           </button>
           <button type="button" class="icon-btn icon-only" id="openSettingsBtn" aria-label="설정 열기" title="설정 및 API 키">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
@@ -1326,57 +1273,90 @@
       </div>
     </header>
 
-    <!-- Diagnostic Banners (Permission / Network / API Key) -->
+    <!-- Diagnostic Banners -->
     <div class="banner-stack" id="bannerStack" aria-live="polite"></div>
 
-    <!-- Main Subtitle Feed -->
-    <main class="feed-container" id="feedContainer" aria-label="실시간 통역 자막 목록">
-      <section class="empty-state" id="emptyState">
-        <h2 class="empty-state-title">진료·상담 실시간 자막 통역</h2>
-        <p class="empty-state-desc">
-          음성 출력 없이 화면 자막과 원문 검수에 집중합니다. 재활·도수치료 통증 표현과 동작 큐를 자연스럽게 옮깁니다.
-        </p>
-        <ul class="guide-list">
-          <li class="guide-item">
-            <span class="guide-badge ko-en">한 → 영</span>
-            <span>문장 끝에 <strong>“통역”</strong>을 말하면 확정·번역 후 자동으로 <strong>영 → 한</strong>으로 전환됩니다.</span>
-          </li>
-          <li class="guide-item">
-            <span class="guide-badge en-ko">영 → 한</span>
-            <span>문장 끝에 <strong>“over”</strong> 또는 <strong>“오버”</strong>를 말하면 번역 후 <strong>한 → 영</strong>으로 전환됩니다.</span>
-          </li>
-          <li class="guide-item">
-            <span class="guide-badge neutral">원문 검수</span>
-            <span>오인식된 <strong>[원문]</strong>을 탭해 바로 고치고 <strong>‘재번역’</strong>을 누르면 번역만 즉시 갱신됩니다.</span>
-          </li>
-        </ul>
+    <!-- 2-Pane Split Translator Workspace -->
+    <main class="split-workspace" id="splitWorkspace" data-pane-dir="ko-en">
+      <!-- Turn waiting notice when switched and awaiting opposite speaker -->
+      <div class="turn-wait-strip" id="turnWaitStrip">
+        <span id="turnWaitMsg">영 → 한 듣기 대기 중 · 환자가 말하면 새 화면으로 바뀝니다</span>
+        <button type="button" class="turn-wait-new-btn" id="startFreshTurnBtn">지금 비우기</button>
+      </div>
+
+      <!-- TOP PANE: Source Speech (Confirmed + Live Interim) -->
+      <section class="translator-pane source-pane" aria-label="말한 원문 영역">
+        <div class="pane-header source-header">
+          <div class="pane-title-group">
+            <span class="pane-badge">[원문]</span>
+            <span class="pane-lang-label" id="sourceLangLabel">한국어 · 치료사</span>
+            <span class="live-pill" id="livePill">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>듣는 중</span>
+            </span>
+            <span class="status-chip hidden" id="editedChip">수정됨</span>
+          </div>
+          <div class="pane-actions">
+            <button type="button" class="pane-action-btn" id="editSourceBtn" title="원문 직접 수정">수정</button>
+            <button type="button" class="pane-action-btn" id="resetTurnBtn" title="현재 창 비우고 새로 시작">새 문장</button>
+          </div>
+        </div>
+
+        <div class="pane-body" id="sourcePaneBody">
+          <button type="button" class="source-tap-area" id="sourceTapArea" title="탭하여 원문 수정">
+            <span class="pane-placeholder" id="sourcePlaceholder">
+              하단 <strong>마이크 시작</strong>을 누르고 말씀하시면 여기에 원문이 이어서 표시됩니다.<br />
+              중간 인식은 <em>회색 이탤릭</em>, 확정 문장은 진한 글씨로 보이며, 탭해서 바로 고치고 <strong>재번역</strong>할 수 있습니다.
+            </span>
+            <span class="source-confirmed hidden" id="sourceConfirmedEl"></span><span class="source-interim hidden" id="sourceInterimEl"></span>
+          </button>
+
+          <div class="source-editor-box hidden" id="sourceEditorBox">
+            <textarea
+              class="source-textarea"
+              id="sourceEditTextarea"
+              aria-label="원문 수정 입력란"
+              placeholder="원문을 수정한 뒤 재번역을 누르세요..."
+            ></textarea>
+            <div class="editor-actions">
+              <button type="button" class="btn-sm secondary" id="cancelEditBtn">취소</button>
+              <button type="button" class="btn-sm primary" id="retranslateBtn">재번역</button>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <!-- Rendered Cards Host -->
-      <div id="cardsHost" style="display: flex; flex-direction: column; gap: 12px;"></div>
-
-      <!-- Live Interim Caption Card -->
-      <section class="live-card" id="liveCard" aria-live="polite">
-        <div class="live-card-top">
-          <span class="live-indicator">
-            <span class="live-dot" aria-hidden="true"></span>
-            <span id="liveDirLabel">듣는 중 · 한국어 (한 → 영)</span>
-          </span>
-          <span class="live-trigger-hint" id="liveTriggerHint">끝에 “통역” 말하면 전환</span>
+      <!-- BOTTOM PANE: Translated Result -->
+      <section class="translator-pane translation-pane" aria-label="번역 결과 영역">
+        <div class="pane-header translation-header">
+          <div class="pane-title-group">
+            <span class="pane-badge">[번역]</span>
+            <span class="pane-lang-label" id="targetLangLabel">English</span>
+            <span class="translation-loading-inline hidden" id="translatingIndicator">
+              <span>번역 중</span>
+              <span class="dot-pulse" aria-hidden="true"><span></span><span></span><span></span></span>
+            </span>
+          </div>
+          <div class="pane-actions">
+            <button type="button" class="pane-action-btn" id="copyCurrentBtn" title="현재 원문·번역 복사">복사</button>
+          </div>
         </div>
-        <div class="live-text-area" id="liveTextArea">
-          <span class="live-placeholder">말씀하시면 실시간 자막이 여기에 표시됩니다...</span>
+
+        <div class="pane-body" id="translationPaneBody" aria-live="polite">
+          <p class="pane-placeholder" id="translationPlaceholder">
+            위에서 말하거나 직접 입력한 문장이 재활·도수치료 문맥에 맞춰 여기에 크게 번역됩니다.
+          </p>
+          <p class="translation-output hidden" id="translationOutputEl"></p>
+          <div class="translation-error-box hidden" id="translationErrorBox">
+            <div id="translationErrorText"></div>
+            <div class="translation-error-actions">
+              <button type="button" class="btn-sm primary" id="retryTranslateBtn">다시 번역</button>
+              <button type="button" class="btn-sm secondary hidden" id="errorOpenSettingsBtn">API 키 설정</button>
+            </div>
+          </div>
         </div>
       </section>
     </main>
-
-    <!-- Floating Jump to Latest -->
-    <button type="button" class="scroll-latest-btn" id="scrollLatestBtn">
-      <span>최신 자막으로</span>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="6 9 12 15 18 9"></polyline>
-      </svg>
-    </button>
 
     <!-- Bottom Thumb-Zone Control Dock -->
     <footer class="bottom-dock">
@@ -1393,7 +1373,7 @@
 
       <div class="voice-controls">
         <button type="button" class="relisten-btn" id="relistenBtn" title="마이크를 초기화하고 방금 구간을 다시 듣습니다">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="1 4 1 10 7 10"></polyline>
             <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
           </svg>
@@ -1401,7 +1381,7 @@
         </button>
 
         <button type="button" class="mic-btn" id="micToggleBtn" aria-pressed="false">
-          <svg id="micIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="micIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
             <line x1="12" y1="19" x2="12" y2="23"></line>
@@ -1415,6 +1395,28 @@
 
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- History Modal -->
+  <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="historyModalTitle">대화 기록</h2>
+        <button type="button" class="icon-btn icon-only" id="closeHistoryBtn" aria-label="대화 기록 닫기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="historyListBody"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn-sm secondary" id="historyCopyAllBtn">전체 복사</button>
+          <button type="button" class="btn-sm primary" id="historyDoneBtn">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
@@ -1479,7 +1481,7 @@
               type="password"
               id="apiKeyInput"
               class="input-control"
-              placeholder="API 키를 입력하세요"
+              placeholder="AQ.... 또는 AIza... (Gemini API 키)"
               autocomplete="off"
               spellcheck="false"
             />
@@ -1527,11 +1529,11 @@
   <div class="modal-backdrop" id="clearConfirmModal" role="dialog" aria-modal="true" aria-labelledby="clearConfirmTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h2 class="modal-title" id="clearConfirmTitle">전체 자막을 지울까요?</h2>
+        <h2 class="modal-title" id="clearConfirmTitle">전체 자막과 기록을 지울까요?</h2>
       </div>
       <div class="modal-body">
         <p style="margin: 0; font-size: 15px; line-height: 1.55; color: var(--text-secondary);">
-          화면에 표시된 모든 원문과 번역 기록이 삭제됩니다. 필요한 경우 먼저 <strong>복사</strong> 버튼으로 대화 내용을 저장해 주세요.
+          현재 화면의 원문·번역과 저장된 대화 기록이 모두 삭제됩니다. 필요한 경우 먼저 <strong>복사</strong> 버튼으로 저장해 주세요.
         </p>
       </div>
       <div class="modal-footer">
@@ -1581,7 +1583,7 @@
 
       const PT_SYSTEM_PROMPT = `You are a real-time clinical interpreter specializing in physical therapy, orthopedic rehabilitation, and manual therapy (재활치료·도수치료 전문 통역사).
 
-Your task is to translate short spoken utterances between a Korean physical therapist and an English-speaking patient for live mobile screen captions.
+Your task is to translate spoken utterances (often multiple continuous sentences) between a Korean physical therapist and an English-speaking patient for live mobile screen captions.
 
 Clinical Translation Guidelines:
 1. Translate musculoskeletal pain, sensation, and movement cues naturally and accurately:
@@ -1602,8 +1604,8 @@ Clinical Translation Guidelines:
    - 보상 움직임 -> compensating movement / compensation
    - 압통 / 방사통 -> tenderness / radiating pain
    - 호흡 내쉬기 -> breathe out slowly / exhale gently
-2. Tone & Clarity:
-   - Korean → English (Therapist to Patient): Polite, calm, clear, concise instructional English that a patient can immediately understand during treatment.
+2. Tone & Continuity:
+   - Korean → English (Therapist to Patient): Polite, calm, clear, cohesive English instructions that flow naturally across sentences during treatment.
    - English → Korean (Patient to Therapist): Natural, clear, accurate Korean clinical/symptom phrasing (polite 해요체).
 3. Output Format:
    - Return ONLY the translated text itself.
@@ -1611,27 +1613,42 @@ Clinical Translation Guidelines:
    - Preserve numbers, anatomical sides (left/right), and pain scales (0-10) accurately.`;
 
       /* =====================================================================
-         2. Application State
+         2. Application State (2-Pane Active Turn + Archived History)
          ===================================================================== */
       const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
+      function createEmptyTurn(dir) {
+        return {
+          id: `turn_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          direction: dir,
+          sourceText: '',
+          translatedText: '',
+          status: 'idle', // 'idle' | 'translating' | 'done' | 'error'
+          errorMsg: '',
+          isAuthError: false,
+          edited: false,
+          timestamp: formatTime(),
+          translationSeq: 0,
+        };
+      }
+
       const state = {
-        direction: 'ko-en', // 'ko-en' | 'en-ko'
-        lastSpokenDirection: 'ko-en',
-        lastAutoSwitchAt: 0,
-        lastAutoSwitchFromDir: null,
-        lastAutoSwitchWasEmpty: false,
+        direction: 'ko-en', // Current active listening/input direction
+        activeTurn: null,   // Initialized below after formatTime exists
+        awaitingNextTurn: false, // True right after turn switch while showing previous turn for reading
+        history: [],        // Archived completed turns
+        isEditingSource: false,
         isListening: false,
         recognition: null,
         sessionId: 0,
         restartTimer: null,
         interimTriggerTimer: null,
-        pendingConfirmedText: '',
         liveInterimText: '',
         lastCommittedFingerprint: { text: '', time: 0 },
-        cards: [], // { id, direction, sourceText, translatedText, status: 'translating'|'done'|'error', errorMsg, isAuthError, timestamp, switchedByKeyword, edited, editing }
-        autoScrollEnabled: true,
-        runtimeError: null, // { type: 'permission'|'network'|'audio'|'speech', title, message, severity }
+        lastAutoSwitchAt: 0,
+        lastAutoSwitchFromDir: null,
+        lastAutoSwitchWasEmpty: false,
+        runtimeError: null,
         settings: loadSettings(),
       };
 
@@ -1686,18 +1703,43 @@ Clinical Translation Guidelines:
         appShell: document.getElementById('appShell'),
         dirKoEnBtn: document.getElementById('dirKoEnBtn'),
         dirEnKoBtn: document.getElementById('dirEnKoBtn'),
+        openHistoryBtn: document.getElementById('openHistoryBtn'),
+        historyCountBadge: document.getElementById('historyCountBadge'),
         copyAllBtn: document.getElementById('copyAllBtn'),
         clearAllBtn: document.getElementById('clearAllBtn'),
         openSettingsBtn: document.getElementById('openSettingsBtn'),
         bannerStack: document.getElementById('bannerStack'),
-        feedContainer: document.getElementById('feedContainer'),
-        emptyState: document.getElementById('emptyState'),
-        cardsHost: document.getElementById('cardsHost'),
-        liveCard: document.getElementById('liveCard'),
-        liveDirLabel: document.getElementById('liveDirLabel'),
-        liveTriggerHint: document.getElementById('liveTriggerHint'),
-        liveTextArea: document.getElementById('liveTextArea'),
-        scrollLatestBtn: document.getElementById('scrollLatestBtn'),
+        splitWorkspace: document.getElementById('splitWorkspace'),
+        turnWaitStrip: document.getElementById('turnWaitStrip'),
+        turnWaitMsg: document.getElementById('turnWaitMsg'),
+        startFreshTurnBtn: document.getElementById('startFreshTurnBtn'),
+        // Top Source Pane
+        sourceLangLabel: document.getElementById('sourceLangLabel'),
+        livePill: document.getElementById('livePill'),
+        editedChip: document.getElementById('editedChip'),
+        editSourceBtn: document.getElementById('editSourceBtn'),
+        resetTurnBtn: document.getElementById('resetTurnBtn'),
+        sourcePaneBody: document.getElementById('sourcePaneBody'),
+        sourceTapArea: document.getElementById('sourceTapArea'),
+        sourcePlaceholder: document.getElementById('sourcePlaceholder'),
+        sourceConfirmedEl: document.getElementById('sourceConfirmedEl'),
+        sourceInterimEl: document.getElementById('sourceInterimEl'),
+        sourceEditorBox: document.getElementById('sourceEditorBox'),
+        sourceEditTextarea: document.getElementById('sourceEditTextarea'),
+        cancelEditBtn: document.getElementById('cancelEditBtn'),
+        retranslateBtn: document.getElementById('retranslateBtn'),
+        // Bottom Translation Pane
+        targetLangLabel: document.getElementById('targetLangLabel'),
+        translatingIndicator: document.getElementById('translatingIndicator'),
+        copyCurrentBtn: document.getElementById('copyCurrentBtn'),
+        translationPaneBody: document.getElementById('translationPaneBody'),
+        translationPlaceholder: document.getElementById('translationPlaceholder'),
+        translationOutputEl: document.getElementById('translationOutputEl'),
+        translationErrorBox: document.getElementById('translationErrorBox'),
+        translationErrorText: document.getElementById('translationErrorText'),
+        retryTranslateBtn: document.getElementById('retryTranslateBtn'),
+        errorOpenSettingsBtn: document.getElementById('errorOpenSettingsBtn'),
+        // Bottom Dock
         manualForm: document.getElementById('manualForm'),
         manualInput: document.getElementById('manualInput'),
         manualSubmitBtn: document.getElementById('manualSubmitBtn'),
@@ -1705,7 +1747,13 @@ Clinical Translation Guidelines:
         micToggleBtn: document.getElementById('micToggleBtn'),
         micBtnLabel: document.getElementById('micBtnLabel'),
         toast: document.getElementById('toast'),
-        // Settings modal
+        // History Modal
+        historyModal: document.getElementById('historyModal'),
+        closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+        historyListBody: document.getElementById('historyListBody'),
+        historyCopyAllBtn: document.getElementById('historyCopyAllBtn'),
+        historyDoneBtn: document.getElementById('historyDoneBtn'),
+        // Settings Modal
         settingsModal: document.getElementById('settingsModal'),
         closeSettingsBtn: document.getElementById('closeSettingsBtn'),
         providerSelect: document.getElementById('providerSelect'),
@@ -1721,14 +1769,14 @@ Clinical Translation Guidelines:
         deleteKeyBtn: document.getElementById('deleteKeyBtn'),
         testApiBtn: document.getElementById('testApiBtn'),
         saveSettingsBtn: document.getElementById('saveSettingsBtn'),
-        // Clear confirm modal
+        // Clear Confirm Modal
         clearConfirmModal: document.getElementById('clearConfirmModal'),
         cancelClearBtn: document.getElementById('cancelClearBtn'),
         confirmClearBtn: document.getElementById('confirmClearBtn'),
       };
 
       /* =====================================================================
-         4. Pure Utility & Trigger Keyword Parser
+         4. Pure Utilities & Trigger Keyword Parser
          ===================================================================== */
       function getOppositeDirection(dir) {
         return dir === 'ko-en' ? 'en-ko' : 'ko-en';
@@ -1751,11 +1799,6 @@ Clinical Translation Guidelines:
         });
       }
 
-      /**
-       * Detects trailing turn-switch keywords and removes the trigger word from the text.
-       * - ko-en: trailing '통역'
-       * - en-ko: trailing 'over' (word-bounded, case-insensitive) or '오버'
-       */
       function parseTriggerWord(rawText, direction, autoSwitchEnabled) {
         const trimmed = (rawText || '').trim();
         if (!trimmed || !autoSwitchEnabled) {
@@ -1879,26 +1922,24 @@ Clinical Translation Guidelines:
       }
 
       /* =====================================================================
-         6. Translation API Client (Gemini / OpenAI / Custom)
+         6. Translation API Client (Gemini / Vertex Express / OpenAI / Custom)
          ===================================================================== */
-      function buildRecentContext(excludeCardId) {
-        const completed = state.cards
-          .filter((c) => c.id !== excludeCardId && c.status === 'done' && c.translatedText)
-          .slice(-3);
-        if (!completed.length) return '';
-        const lines = completed.map((c) => {
+      function buildRecentContext() {
+        const recent = state.history.filter((c) => c.sourceText && c.translatedText).slice(-2);
+        if (!recent.length) return '';
+        const lines = recent.map((c) => {
           const speaker = c.direction === 'ko-en' ? 'Therapist (KO→EN)' : 'Patient (EN→KO)';
           return `${speaker}: "${c.sourceText}" => "${c.translatedText}"`;
         });
-        return `Recent consultation context (for pronoun/symptom continuity only — do NOT re-translate this):\n${lines.join('\n')}\n\n`;
+        return `Previous turn context (for pronoun/symptom continuity only — do NOT re-translate this):\n${lines.join('\n')}\n\n`;
       }
 
-      function buildUserPrompt(text, direction, excludeCardId = null) {
+      function buildUserPrompt(text, direction, includeContext = true) {
         const taskLine =
           direction === 'ko-en'
-            ? 'Translate the following Korean physical therapist utterance into natural, clear English:'
-            : 'Translate the following English patient utterance into natural, accurate Korean (해요체):';
-        const contextBlock = buildRecentContext(excludeCardId);
+            ? 'Translate the following Korean physical therapist utterance(s) into natural, clear English:'
+            : 'Translate the following English patient utterance(s) into natural, accurate Korean (해요체):';
+        const contextBlock = includeContext ? buildRecentContext() : '';
         return `${contextBlock}${taskLine}\n\n${text}`;
       }
 
@@ -1921,7 +1962,7 @@ Clinical Translation Guidelines:
             ],
             generationConfig: {
               temperature: 0.2,
-              maxOutputTokens: 1500,
+              maxOutputTokens: 2048,
             },
           }),
           signal,
@@ -1945,8 +1986,8 @@ Clinical Translation Guidelines:
 
       async function requestTranslation(text, direction, options = {}) {
         const {
-          excludeCardId = null,
           overrideSettings = null,
+          includeContext = true,
         } = options;
 
         const cfg = overrideSettings || state.settings;
@@ -1962,7 +2003,7 @@ Clinical Translation Guidelines:
           throw err;
         }
 
-        const userPrompt = buildUserPrompt(text, direction, excludeCardId);
+        const userPrompt = buildUserPrompt(text, direction, includeContext);
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 22000);
 
@@ -2021,7 +2062,6 @@ Clinical Translation Guidelines:
                     controller.signal
                   );
 
-                  // Cache working endpoint/model so subsequent translations succeed on the first try
                   if (!overrideSettings && (state.settings.provider !== target.provider || state.settings.model !== candidateModel)) {
                     state.settings.provider = target.provider;
                     state.settings.model = candidateModel;
@@ -2045,7 +2085,6 @@ Clinical Translation Guidelines:
                 }
               }
 
-              // Only try fallback models if this model returned 404 (not found / deprecated)
               if (!saw404) {
                 break;
               }
@@ -2068,7 +2107,7 @@ Clinical Translation Guidelines:
               body: JSON.stringify({
                 model,
                 temperature: 0.2,
-                max_tokens: 1500,
+                max_tokens: 2048,
                 messages: [
                   { role: 'system', content: PT_SYSTEM_PROMPT },
                   { role: 'user', content: userPrompt },
@@ -2104,7 +2143,7 @@ Clinical Translation Guidelines:
         const msg = String(detail || '');
         if (reason === 'ACCESS_TOKEN_TYPE_UNSUPPORTED') {
           const err = new Error(
-            'Google AQ. 인증 키가 현재 프로젝트에서 활성화되지 않았습니다(ACCESS_TOKEN_TYPE_UNSUPPORTED). Google Cloud Vertex Express API 키를 발급받거나 OpenAI API 키를 사용해 주세요.'
+            'Google AQ. 인증 키가 현재 프로젝트에서 활성화되지 않았습니다(ACCESS_TOKEN_TYPE_UNSUPPORTED). 새 키를 발급받거나 OpenAI API 키를 사용해 주세요.'
           );
           err.isAuthError = true;
           err.httpStatus = status;
@@ -2140,11 +2179,40 @@ Clinical Translation Guidelines:
       }
 
       /* =====================================================================
-         7. Cards Management, Inline Editing & Re-translation
+         7. Active Turn Management & 2-Pane Rendering
          ===================================================================== */
-      function createAndTranslateCard(sourceText, direction, meta = {}) {
-        const cleaned = sourceText.trim();
-        if (!cleaned) return null;
+      function archiveCurrentTurnIfNeeded() {
+        const cur = state.activeTurn;
+        if (cur && cur.sourceText.trim()) {
+          state.history.push({
+            id: cur.id,
+            direction: cur.direction,
+            sourceText: cur.sourceText.trim(),
+            translatedText: cur.translatedText.trim(),
+            status: cur.status,
+            edited: cur.edited,
+            timestamp: cur.timestamp,
+          });
+        }
+      }
+
+      function rotateToFreshTurn(newDir) {
+        archiveCurrentTurnIfNeeded();
+        state.activeTurn = createEmptyTurn(newDir);
+        state.awaitingNextTurn = false;
+        state.isEditingSource = false;
+        renderWorkspace();
+      }
+
+      function ensureTurnForInput(inputDir) {
+        if (state.awaitingNextTurn || state.activeTurn.direction !== inputDir) {
+          rotateToFreshTurn(inputDir);
+        }
+      }
+
+      function appendTextToActiveTurn(text, inputDir, meta = {}) {
+        const cleaned = text.trim();
+        if (!cleaned) return;
 
         // Deduplicate rapid double commits from mobile SpeechRecognition quirks
         const now = Date.now();
@@ -2153,231 +2221,194 @@ Clinical Translation Guidelines:
           state.lastCommittedFingerprint.text === cleaned &&
           now - state.lastCommittedFingerprint.time < 1800
         ) {
-          return null;
+          return;
         }
         state.lastCommittedFingerprint = { text: cleaned, time: now };
 
-        const card = {
-          id: `card_${now}_${Math.random().toString(36).slice(2, 7)}`,
-          direction,
-          sourceText: cleaned,
-          translatedText: '',
-          status: 'translating',
-          errorMsg: '',
-          timestamp: formatTime(),
-          switchedByKeyword: meta.triggerWord || null,
-          edited: false,
-          editing: false,
-        };
+        ensureTurnForInput(inputDir);
 
-        state.cards.push(card);
-        state.lastSpokenDirection = direction;
-        renderCards();
-        scrollToLatest(true);
-        translateCard(card.id);
-        return card;
+        const turn = state.activeTurn;
+        turn.sourceText = turn.sourceText ? `${turn.sourceText} ${cleaned}` : cleaned;
+        turn.timestamp = formatTime();
+        renderWorkspace();
+        translateActiveTurn();
       }
 
-      async function translateCard(cardId) {
-        const card = state.cards.find((c) => c.id === cardId);
-        if (!card) return;
+      async function translateActiveTurn() {
+        const turn = state.activeTurn;
+        if (!turn || !turn.sourceText.trim()) return;
 
-        card.status = 'translating';
-        card.errorMsg = '';
-        renderSingleCard(card);
+        const targetTurnId = turn.id;
+        const seq = ++turn.translationSeq;
+        turn.status = 'translating';
+        turn.errorMsg = '';
+        renderWorkspace();
 
         try {
-          const translated = await requestTranslation(card.sourceText, card.direction, {
-            excludeCardId: card.id,
-          });
-          // Verify card still exists after async call
-          const current = state.cards.find((c) => c.id === cardId);
-          if (!current) return;
-          current.translatedText = translated;
-          current.status = 'done';
-          current.errorMsg = '';
-          current.isAuthError = false;
-          renderSingleCard(current);
-          scrollToLatest(false);
-        } catch (err) {
-          const current = state.cards.find((c) => c.id === cardId);
-          if (!current) return;
-          current.status = 'error';
-          current.errorMsg = err.message || '번역에 실패했습니다.';
-          current.isAuthError = Boolean(err.isAuthError || err.code === 'NO_KEY');
-          renderSingleCard(current);
-          scrollToLatest(false);
-        }
-      }
-
-      function renderCards() {
-        els.emptyState.classList.toggle('hidden', state.cards.length > 0);
-        els.cardsHost.innerHTML = '';
-        state.cards.forEach((card) => {
-          const node = buildCardElement(card);
-          els.cardsHost.appendChild(node);
-        });
-      }
-
-      function renderSingleCard(card) {
-        const existing = document.getElementById(card.id);
-        const fresh = buildCardElement(card);
-        if (existing) {
-          existing.replaceWith(fresh);
-        } else {
-          els.emptyState.classList.add('hidden');
-          els.cardsHost.appendChild(fresh);
-        }
-      }
-
-      function buildCardElement(card) {
-        const article = document.createElement('article');
-        article.className = 'caption-card';
-        article.id = card.id;
-        article.dataset.direction = card.direction;
-
-        const dirRole = card.direction === 'ko-en' ? '한 → 영 · 치료사' : '영 → 한 · 환자';
-
-        // Header
-        const header = document.createElement('div');
-        header.className = 'card-header';
-        header.innerHTML = `
-          <div class="card-meta-left">
-            <span class="dir-tag">${dirRole}</span>
-            ${card.switchedByKeyword ? `<span class="meta-chip">전환: ${escapeHtml(card.switchedByKeyword)}</span>` : ''}
-            ${card.edited ? `<span class="meta-chip">수정됨</span>` : ''}
-            <span class="card-time">${card.timestamp}</span>
-          </div>
-          <div class="card-meta-right">
-            <button type="button" class="mini-icon-btn" data-action="copy-card" title="이 카드 복사" aria-label="이 카드 복사">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-            </button>
-            <button type="button" class="mini-icon-btn" data-action="delete-card" title="이 카드 삭제" aria-label="이 카드 삭제">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-          </div>
-        `;
-
-        // Source Section
-        const sourceSection = document.createElement('div');
-        sourceSection.className = 'card-section';
-
-        if (card.editing) {
-          sourceSection.innerHTML = `
-            <div class="section-label-row">
-              <span class="section-label">[원문 수정]</span>
-              <span class="edit-hint">수정 후 재번역을 누르세요</span>
-            </div>
-            <div class="source-editor-wrap">
-              <textarea class="source-textarea" data-role="edit-textarea" aria-label="원문 수정 입력란">${escapeHtml(card.sourceText)}</textarea>
-              <div class="editor-actions">
-                <button type="button" class="btn-sm secondary" data-action="cancel-edit">취소</button>
-                <button type="button" class="btn-sm primary" data-action="retranslate">재번역</button>
-              </div>
-            </div>
-          `;
-        } else {
-          sourceSection.innerHTML = `
-            <div class="section-label-row">
-              <span class="section-label">[원문]</span>
-              <span class="edit-hint">탭하여 수정</span>
-            </div>
-            <button type="button" class="source-display" data-action="start-edit" title="탭하여 원문 수정">${escapeHtml(card.sourceText)}</button>
-          `;
-        }
-
-        // Translation Section
-        const transSection = document.createElement('div');
-        transSection.className = 'card-section translation-section';
-
-        let transContentHtml = '';
-        if (card.status === 'translating') {
-          transContentHtml = `
-            <div class="translation-loading">
-              <span>번역 중</span>
-              <span class="dot-pulse" aria-hidden="true"><span></span><span></span><span></span></span>
-            </div>
-          `;
-        } else if (card.status === 'error') {
-          transContentHtml = `
-            <div class="translation-error-box">
-              <div>${escapeHtml(card.errorMsg)}</div>
-              <div class="translation-error-actions">
-                <button type="button" class="btn-sm primary" data-action="retry-translate">다시 번역</button>
-                ${(card.isAuthError || !state.settings.apiKey.trim()) ? `<button type="button" class="btn-sm secondary" data-action="open-settings">API 키 설정</button>` : ''}
-              </div>
-            </div>
-          `;
-        } else {
-          transContentHtml = `<p class="translation-text">${escapeHtml(card.translatedText)}</p>`;
-        }
-
-        transSection.innerHTML = `
-          <div class="section-label-row">
-            <span class="section-label">[번역]</span>
-          </div>
-          ${transContentHtml}
-        `;
-
-        article.appendChild(header);
-        article.appendChild(sourceSection);
-        article.appendChild(transSection);
-
-        // Bind card actions
-        article.addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-action]');
-          if (!btn) return;
-          const action = btn.dataset.action;
-
-          if (action === 'start-edit') {
-            card.editing = true;
-            renderSingleCard(card);
-            const ta = document.querySelector(`#${card.id} [data-role="edit-textarea"]`);
-            if (ta) {
-              ta.focus();
-              ta.setSelectionRange(ta.value.length, ta.value.length);
-            }
-          } else if (action === 'cancel-edit') {
-            card.editing = false;
-            renderSingleCard(card);
-          } else if (action === 'retranslate') {
-            const ta = document.querySelector(`#${card.id} [data-role="edit-textarea"]`);
-            const updated = ta ? ta.value.trim() : card.sourceText;
-            if (!updated) {
-              showToast('원문이 비어 있습니다.');
-              return;
-            }
-            const changed = updated !== card.sourceText;
-            card.sourceText = updated;
-            card.editing = false;
-            if (changed) card.edited = true;
-            renderSingleCard(card);
-            translateCard(card.id);
-          } else if (action === 'retry-translate') {
-            translateCard(card.id);
-          } else if (action === 'open-settings') {
-            openSettingsModal();
-          } else if (action === 'copy-card') {
-            const text = `[${dirRole} ${card.timestamp}]\n[원문] ${card.sourceText}\n[번역] ${card.translatedText || '(번역 대기/오류)'}`;
-            copyTextToClipboard(text, '카드 내용을 복사했습니다.');
-          } else if (action === 'delete-card') {
-            state.cards = state.cards.filter((c) => c.id !== card.id);
-            renderCards();
-            showToast('자막 카드를 삭제했습니다.');
+          const translated = await requestTranslation(turn.sourceText, turn.direction);
+          // Ignore stale response if turn changed or a newer utterance superseded this request
+          if (!state.activeTurn || state.activeTurn.id !== targetTurnId || state.activeTurn.translationSeq !== seq) {
+            return;
           }
-        });
+          state.activeTurn.translatedText = translated;
+          state.activeTurn.status = 'done';
+          state.activeTurn.errorMsg = '';
+          state.activeTurn.isAuthError = false;
+          renderWorkspace();
+        } catch (err) {
+          if (!state.activeTurn || state.activeTurn.id !== targetTurnId || state.activeTurn.translationSeq !== seq) {
+            return;
+          }
+          state.activeTurn.status = 'error';
+          state.activeTurn.errorMsg = err.message || '번역에 실패했습니다.';
+          state.activeTurn.isAuthError = Boolean(err.isAuthError || err.code === 'NO_KEY');
+          renderWorkspace();
+        }
+      }
 
-        return article;
+      function renderWorkspace() {
+        const turn = state.activeTurn;
+        const paneDir = turn.direction;
+        const isKoEnPane = paneDir === 'ko-en';
+
+        els.splitWorkspace.dataset.paneDir = paneDir;
+        els.sourceLangLabel.textContent = isKoEnPane ? '한국어 · 치료사' : 'English · 환자';
+        els.targetLangLabel.textContent = isKoEnPane ? 'English · 번역' : '한국어 · 번역';
+
+        // History badge
+        const totalHistory = state.history.length;
+        els.historyCountBadge.textContent = String(totalHistory);
+
+        // Turn wait notice (shown when direction switched after a completed turn and awaiting opposite speaker)
+        const showWaitStrip = state.awaitingNextTurn && Boolean(turn.sourceText.trim());
+        els.turnWaitStrip.classList.toggle('visible', showWaitStrip);
+        if (showWaitStrip) {
+          els.turnWaitMsg.textContent =
+            state.direction === 'en-ko'
+              ? '영 → 한 대기 중 · 말하면 새 화면으로 전환'
+              : '한 → 영 대기 중 · 말하면 새 화면으로 전환';
+        }
+
+        // Live listening pill (only shows on source pane when actively listening in active turn or idle empty pane)
+        const showLivePill = state.isListening && (!state.awaitingNextTurn || !turn.sourceText.trim());
+        els.livePill.classList.toggle('visible', showLivePill);
+        els.editedChip.classList.toggle('hidden', !turn.edited);
+
+        // Source Pane Content vs Inline Editor
+        const hasConfirmed = Boolean(turn.sourceText.trim());
+        const showInterimOnPane = Boolean(state.liveInterimText.trim()) && !state.isEditingSource && !state.awaitingNextTurn;
+
+        els.sourceTapArea.classList.toggle('hidden', state.isEditingSource);
+        els.sourceEditorBox.classList.toggle('hidden', !state.isEditingSource);
+        els.editSourceBtn.classList.toggle('hidden', state.isEditingSource || !hasConfirmed);
+
+        if (!state.isEditingSource) {
+          const showPlaceholder = !hasConfirmed && !showInterimOnPane;
+          els.sourcePlaceholder.classList.toggle('hidden', !showPlaceholder);
+          els.sourceConfirmedEl.classList.toggle('hidden', !hasConfirmed);
+          els.sourceInterimEl.classList.toggle('hidden', !showInterimOnPane);
+
+          if (hasConfirmed) {
+            els.sourceConfirmedEl.textContent = turn.sourceText;
+          }
+          if (showInterimOnPane) {
+            els.sourceInterimEl.textContent = (hasConfirmed ? ' ' : '') + state.liveInterimText.trim();
+          }
+
+          requestAnimationFrame(() => {
+            els.sourcePaneBody.scrollTop = els.sourcePaneBody.scrollHeight;
+          });
+        }
+
+        // Translation Pane Content
+        const isTranslating = turn.status === 'translating';
+        els.translatingIndicator.classList.toggle('hidden', !isTranslating);
+
+        const hasTranslation = Boolean(turn.translatedText.trim());
+        const isError = turn.status === 'error';
+
+        els.translationPlaceholder.classList.toggle('hidden', hasTranslation || isTranslating || isError);
+        els.translationOutputEl.classList.toggle('hidden', !hasTranslation || isError);
+        els.translationErrorBox.classList.toggle('hidden', !isError);
+
+        if (hasTranslation && !isError) {
+          els.translationOutputEl.textContent = turn.translatedText;
+          requestAnimationFrame(() => {
+            els.translationPaneBody.scrollTop = els.translationPaneBody.scrollHeight;
+          });
+        }
+
+        if (isError) {
+          els.translationErrorText.textContent = turn.errorMsg;
+          els.errorOpenSettingsBtn.classList.toggle('hidden', !(turn.isAuthError || !state.settings.apiKey.trim()));
+        }
       }
 
       /* =====================================================================
-         8. Direction Switching & UI Sync
+         8. Inline Source Editing & Re-translation
+         ===================================================================== */
+      function enterSourceEditMode() {
+        if (!state.activeTurn.sourceText.trim()) {
+          showToast('먼저 음성을 인식하거나 아래 입력란에 문장을 입력해 주세요.');
+          return;
+        }
+        state.isEditingSource = true;
+        els.sourceEditTextarea.value = state.activeTurn.sourceText;
+        renderWorkspace();
+        els.sourceEditTextarea.focus();
+        els.sourceEditTextarea.setSelectionRange(els.sourceEditTextarea.value.length, els.sourceEditTextarea.value.length);
+      }
+
+      els.sourceTapArea.addEventListener('click', () => {
+        if (state.activeTurn.sourceText.trim()) {
+          enterSourceEditMode();
+        }
+      });
+
+      els.editSourceBtn.addEventListener('click', enterSourceEditMode);
+
+      els.cancelEditBtn.addEventListener('click', () => {
+        state.isEditingSource = false;
+        renderWorkspace();
+      });
+
+      els.retranslateBtn.addEventListener('click', () => {
+        const updated = els.sourceEditTextarea.value.trim();
+        if (!updated) {
+          showToast('원문이 비어 있습니다.');
+          return;
+        }
+        const changed = updated !== state.activeTurn.sourceText;
+        state.activeTurn.sourceText = updated;
+        if (changed) state.activeTurn.edited = true;
+        state.isEditingSource = false;
+        renderWorkspace();
+        translateActiveTurn();
+      });
+
+      els.retryTranslateBtn.addEventListener('click', () => {
+        translateActiveTurn();
+      });
+
+      els.errorOpenSettingsBtn.addEventListener('click', openSettingsModal);
+
+      els.resetTurnBtn.addEventListener('click', () => {
+        if (!state.activeTurn.sourceText.trim() && !state.liveInterimText.trim()) {
+          showToast('이미 비어 있습니다.');
+          return;
+        }
+        rotateToFreshTurn(state.direction);
+        state.liveInterimText = '';
+        renderWorkspace();
+        showToast('이전 내용은 기록에 저장하고 새 문장을 준비했습니다.');
+      });
+
+      els.startFreshTurnBtn.addEventListener('click', () => {
+        rotateToFreshTurn(state.direction);
+      });
+
+      /* =====================================================================
+         9. Direction Switching & Voice Controls UI
          ===================================================================== */
       function setDirection(newDir, options = {}) {
         const { fromKeyword = false, silent = false } = options;
@@ -2397,8 +2428,16 @@ Clinical Translation Guidelines:
           ? '한국어 직접 입력 (한 → 영)...'
           : 'Type English directly (영 → 한)...';
 
+        // If active turn already has content in the other direction, keep it visible until next speaker starts
+        if (state.activeTurn.sourceText.trim()) {
+          state.awaitingNextTurn = state.activeTurn.direction !== newDir;
+        } else {
+          state.activeTurn.direction = newDir;
+          state.awaitingNextTurn = false;
+        }
+
         updateVoiceControlsUI();
-        updateLiveCardUI();
+        renderWorkspace();
 
         if (changed) {
           if (!silent) {
@@ -2429,47 +2468,8 @@ Clinical Translation Guidelines:
         }
       }
 
-      function updateLiveCardUI() {
-        const isKoEn = state.direction === 'ko-en';
-        els.liveDirLabel.textContent = isKoEn
-          ? '듣는 중 · 한국어 (한 → 영)'
-          : 'Listening · English (영 → 한)';
-        els.liveTriggerHint.textContent = state.settings.autoSwitch
-          ? isKoEn
-            ? '끝말 “통역” → 자동 전환'
-            : 'End with “over” → auto switch'
-          : '수동 전환 모드';
-
-        const showLive = state.isListening || Boolean(state.pendingConfirmedText || state.liveInterimText);
-        els.liveCard.classList.toggle('visible', showLive);
-
-        const confirmed = state.pendingConfirmedText.trim();
-        const interim = state.liveInterimText.trim();
-
-        if (!confirmed && !interim) {
-          els.liveTextArea.innerHTML = `<span class="live-placeholder">${
-            isKoEn
-              ? '말씀하시면 실시간 자막이 여기에 표시됩니다...'
-              : 'Speak naturally — live captions appear here...'
-          }</span>`;
-        } else {
-          const parts = [];
-          if (confirmed) {
-            parts.push(`<span class="live-confirmed">${escapeHtml(confirmed)}</span>`);
-          }
-          if (interim) {
-            parts.push(`<span class="live-interim">${escapeHtml(interim)}</span>`);
-          }
-          els.liveTextArea.innerHTML = parts.join(' ');
-        }
-
-        if (showLive) {
-          scrollToLatest(false);
-        }
-      }
-
       /* =====================================================================
-         9. Continuous Web Speech API Engine (Mobile-Resilient)
+         10. Continuous Web Speech API Engine
          ===================================================================== */
       function clearSpeechTimers() {
         if (state.restartTimer) {
@@ -2497,13 +2497,12 @@ Clinical Translation Guidelines:
             oldRec.onend = null;
             oldRec.abort();
           } catch {
-            // Ignore abort errors on already-stopped instances
+            // Ignore abort errors
           }
         }
-        state.pendingConfirmedText = '';
         state.liveInterimText = '';
         updateVoiceControlsUI();
-        updateLiveCardUI();
+        renderWorkspace();
       }
 
       function startSpeechSession() {
@@ -2553,16 +2552,17 @@ Clinical Translation Guidelines:
           if (newlyFinalized) {
             clearTimeout(state.interimTriggerTimer);
             state.interimTriggerTimer = null;
-            state.pendingConfirmedText = newlyFinalized;
             state.liveInterimText = currentInterim.trim();
-            updateLiveCardUI();
-
             handleFinalizedUtterance(newlyFinalized, activeDir, mySessionId);
           } else {
-            state.liveInterimText = currentInterim.trim();
-            updateLiveCardUI();
+            const interimTrimmed = currentInterim.trim();
+            if (interimTrimmed && state.awaitingNextTurn) {
+              // As soon as the next speaker starts speaking, switch workspace cleanly to their new pane
+              rotateToFreshTurn(activeDir);
+            }
+            state.liveInterimText = interimTrimmed;
+            renderWorkspace();
 
-            // Check if interim ends with trigger keyword (mobile Chrome often holds finalization)
             const previewCheck = parseTriggerWord(
               state.liveInterimText,
               activeDir,
@@ -2585,9 +2585,7 @@ Clinical Translation Guidelines:
           if (mySessionId !== state.sessionId) return;
 
           const code = event.error;
-          if (code === 'aborted') {
-            return;
-          }
+          if (code === 'aborted') return;
           if (code === 'no-speech') {
             showToast('음성이 인식되지 않았습니다. 다시 말씀하거나 ‘방금 구간 다시 듣기’를 눌러 주세요.', 2600);
             return;
@@ -2654,11 +2652,9 @@ Clinical Translation Guidelines:
         rec.onend = () => {
           if (mySessionId !== state.sessionId) return;
 
-          // Flush any lingering interim text if browser cut off abruptly mid-sentence
           const dangling = state.liveInterimText.trim();
-          state.pendingConfirmedText = '';
           state.liveInterimText = '';
-          updateLiveCardUI();
+          renderWorkspace();
 
           if (dangling && state.isListening) {
             handleFinalizedUtterance(dangling, activeDir, mySessionId);
@@ -2673,17 +2669,17 @@ Clinical Translation Guidelines:
             }, 260);
           } else {
             updateVoiceControlsUI();
+            renderWorkspace();
           }
         };
 
         state.recognition = rec;
         updateVoiceControlsUI();
-        updateLiveCardUI();
+        renderWorkspace();
 
         try {
           rec.start();
-        } catch (err) {
-          // Handle InvalidStateError if browser hasn't finished tearing down previous session
+        } catch {
           state.restartTimer = setTimeout(() => {
             if (state.isListening && mySessionId === state.sessionId) {
               startSpeechSession();
@@ -2706,18 +2702,18 @@ Clinical Translation Guidelines:
       function handleFinalizedUtterance(rawText, utteranceDir, mySessionId) {
         if (mySessionId !== state.sessionId) return;
 
-        const { cleanedText, triggered, triggerWord } = parseTriggerWord(
+        const { cleanedText, triggered } = parseTriggerWord(
           rawText,
           utteranceDir,
           state.settings.autoSwitch
         );
 
-        state.pendingConfirmedText = '';
         state.liveInterimText = '';
-        updateLiveCardUI();
 
         if (cleanedText) {
-          createAndTranslateCard(cleanedText, utteranceDir, { triggerWord });
+          appendTextToActiveTurn(cleanedText, utteranceDir);
+        } else {
+          renderWorkspace();
         }
 
         if (triggered) {
@@ -2725,14 +2721,12 @@ Clinical Translation Guidelines:
           state.lastAutoSwitchAt = Date.now();
           state.lastAutoSwitchFromDir = utteranceDir;
           state.lastAutoSwitchWasEmpty = !cleanedText;
-
-          // Force clean session stop & switch to opposite language
           setDirection(nextDir, { fromKeyword: true });
         }
       }
 
       /* =====================================================================
-         10. "방금 구간 다시 듣기" (Re-listen Last Segment)
+         11. "방금 구간 다시 듣기"
          ===================================================================== */
       function handleRelisten() {
         if (!SpeechRecognitionCtor) {
@@ -2741,16 +2735,14 @@ Clinical Translation Guidelines:
           return;
         }
 
-        // If an empty/accidental auto-switch happened within the last 8 seconds, restore prior direction
         const now = Date.now();
         if (
           state.lastAutoSwitchWasEmpty &&
           state.lastAutoSwitchFromDir &&
           now - state.lastAutoSwitchAt < 8000
         ) {
-          state.direction = state.lastAutoSwitchFromDir;
           state.lastAutoSwitchWasEmpty = false;
-          setDirection(state.direction, { silent: true });
+          setDirection(state.lastAutoSwitchFromDir, { silent: true });
         }
 
         state.runtimeError = null;
@@ -2758,7 +2750,7 @@ Clinical Translation Guidelines:
         stopSpeechSession(true);
         state.isListening = true;
         updateVoiceControlsUI();
-        updateLiveCardUI();
+        renderWorkspace();
 
         state.restartTimer = setTimeout(() => {
           if (state.isListening) {
@@ -2770,48 +2762,12 @@ Clinical Translation Guidelines:
       }
 
       /* =====================================================================
-         11. Scroll Management
-         ===================================================================== */
-      function isNearBottom() {
-        const el = els.feedContainer;
-        return el.scrollHeight - el.scrollTop - el.clientHeight < 90;
-      }
-
-      function scrollToLatest(force = false) {
-        if (state.cards.length === 0) {
-          els.scrollLatestBtn.classList.remove('visible');
-          return;
-        }
-        if (force || state.autoScrollEnabled) {
-          requestAnimationFrame(() => {
-            els.feedContainer.scrollTop = els.feedContainer.scrollHeight;
-            els.scrollLatestBtn.classList.remove('visible');
-          });
-        } else {
-          els.scrollLatestBtn.classList.add('visible');
-        }
-      }
-
-      els.feedContainer.addEventListener('scroll', () => {
-        const near = isNearBottom();
-        state.autoScrollEnabled = near;
-        if (near || state.cards.length === 0) {
-          els.scrollLatestBtn.classList.remove('visible');
-        }
-      });
-
-      els.scrollLatestBtn.addEventListener('click', () => {
-        state.autoScrollEnabled = true;
-        scrollToLatest(true);
-      });
-
-      /* =====================================================================
          12. Manual Input Handling
          ===================================================================== */
       function autoResizeManualInput() {
         els.manualInput.style.height = 'auto';
-        const nextHeight = Math.min(els.manualInput.scrollHeight, 104);
-        els.manualInput.style.height = `${Math.max(44, nextHeight)}px`;
+        const nextHeight = Math.min(els.manualInput.scrollHeight, 96);
+        els.manualInput.style.height = `${Math.max(42, nextHeight)}px`;
         els.manualSubmitBtn.disabled = !els.manualInput.value.trim();
       }
 
@@ -2830,7 +2786,7 @@ Clinical Translation Guidelines:
         if (!raw) return;
 
         const activeDir = state.direction;
-        const { cleanedText, triggered, triggerWord } = parseTriggerWord(
+        const { cleanedText, triggered } = parseTriggerWord(
           raw,
           activeDir,
           state.settings.autoSwitch
@@ -2840,7 +2796,7 @@ Clinical Translation Guidelines:
         autoResizeManualInput();
 
         if (cleanedText) {
-          createAndTranslateCard(cleanedText, activeDir, { manual: true, triggerWord });
+          appendTextToActiveTurn(cleanedText, activeDir, { manual: true });
         }
 
         if (triggered) {
@@ -2849,8 +2805,25 @@ Clinical Translation Guidelines:
       });
 
       /* =====================================================================
-         13. Copy All & Clear All
+         13. Copy, Clear & History Modal
          ===================================================================== */
+      function getAllTurnsForTranscript() {
+        const list = [...state.history];
+        if (state.activeTurn.sourceText.trim()) {
+          list.push(state.activeTurn);
+        }
+        return list;
+      }
+
+      function formatTurnsTranscript(turns) {
+        return turns
+          .map((c, idx) => {
+            const label = c.direction === 'ko-en' ? '치료사 (한→영)' : '환자 (영→한)';
+            return `${idx + 1}. [${label} · ${c.timestamp}]\n[원문] ${c.sourceText}\n[번역] ${c.translatedText || '(번역 미완료)'}`;
+          })
+          .join('\n\n');
+      }
+
       async function copyTextToClipboard(text, successMsg) {
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2871,22 +2844,79 @@ Clinical Translation Guidelines:
         }
       }
 
-      els.copyAllBtn.addEventListener('click', () => {
-        if (!state.cards.length) {
-          showToast('복사할 자막 내용이 없습니다.');
+      els.copyCurrentBtn.addEventListener('click', () => {
+        const cur = state.activeTurn;
+        if (!cur.sourceText.trim()) {
+          showToast('복사할 내용이 없습니다.');
           return;
         }
-        const transcript = state.cards
-          .map((c, idx) => {
-            const label = c.direction === 'ko-en' ? '치료사 (한→영)' : '환자 (영→한)';
-            return `${idx + 1}. [${label} · ${c.timestamp}]\n[원문] ${c.sourceText}\n[번역] ${c.translatedText || '(번역 미완료)'}`;
-          })
-          .join('\n\n');
-        copyTextToClipboard(transcript, `대화 내용 ${state.cards.length}건을 복사했습니다.`);
+        const label = cur.direction === 'ko-en' ? '치료사 (한→영)' : '환자 (영→한)';
+        const text = `[${label} · ${cur.timestamp}]\n[원문] ${cur.sourceText}\n[번역] ${cur.translatedText || '(번역 미완료)'}`;
+        copyTextToClipboard(text, '현재 원문·번역을 복사했습니다.');
+      });
+
+      els.copyAllBtn.addEventListener('click', () => {
+        const turns = getAllTurnsForTranscript();
+        if (!turns.length) {
+          showToast('복사할 대화 내용이 없습니다.');
+          return;
+        }
+        copyTextToClipboard(formatTurnsTranscript(turns), `전체 대화 ${turns.length}건을 복사했습니다.`);
+      });
+
+      function openHistoryModal() {
+        const turns = getAllTurnsForTranscript();
+        els.historyListBody.innerHTML = '';
+        if (!turns.length) {
+          els.historyListBody.innerHTML = `
+            <p style="margin: 12px 0; text-align: center; color: var(--text-muted); font-size: 14.5px;">
+              아직 저장된 대화 기록이 없습니다.
+            </p>
+          `;
+        } else {
+          turns.forEach((t, idx) => {
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            item.dataset.direction = t.direction;
+            const roleLabel = t.direction === 'ko-en' ? '한 → 영 · 치료사' : '영 → 한 · 환자';
+            item.innerHTML = `
+              <div class="history-item-head">
+                <span>${idx + 1}. ${roleLabel}</span>
+                <span>${t.timestamp}</span>
+              </div>
+              <div class="history-item-body">
+                <div class="history-src">${escapeHtml(t.sourceText)}</div>
+                <div class="history-trn">${escapeHtml(t.translatedText || '(번역 미완료)')}</div>
+              </div>
+            `;
+            els.historyListBody.appendChild(item);
+          });
+        }
+        els.historyModal.classList.add('open');
+      }
+
+      function closeHistoryModal() {
+        els.historyModal.classList.remove('open');
+      }
+
+      els.openHistoryBtn.addEventListener('click', openHistoryModal);
+      els.closeHistoryBtn.addEventListener('click', closeHistoryModal);
+      els.historyDoneBtn.addEventListener('click', closeHistoryModal);
+      els.historyModal.addEventListener('click', (e) => {
+        if (e.target === els.historyModal) closeHistoryModal();
+      });
+      els.historyCopyAllBtn.addEventListener('click', () => {
+        const turns = getAllTurnsForTranscript();
+        if (!turns.length) {
+          showToast('복사할 대화 기록이 없습니다.');
+          return;
+        }
+        copyTextToClipboard(formatTurnsTranscript(turns), `전체 대화 ${turns.length}건을 복사했습니다.`);
       });
 
       els.clearAllBtn.addEventListener('click', () => {
-        if (!state.cards.length) {
+        const turns = getAllTurnsForTranscript();
+        if (!turns.length && !state.liveInterimText.trim()) {
           showToast('이미 화면이 비어 있습니다.');
           return;
         }
@@ -2904,13 +2934,14 @@ Clinical Translation Guidelines:
       });
 
       els.confirmClearBtn.addEventListener('click', () => {
-        state.cards = [];
-        state.pendingConfirmedText = '';
+        state.history = [];
+        state.activeTurn = createEmptyTurn(state.direction);
+        state.awaitingNextTurn = false;
+        state.isEditingSource = false;
         state.liveInterimText = '';
-        renderCards();
-        updateLiveCardUI();
+        renderWorkspace();
         els.clearConfirmModal.classList.remove('open');
-        showToast('전체 자막을 지웠습니다.');
+        showToast('전체 자막과 기록을 지웠습니다.');
       });
 
       /* =====================================================================
@@ -3009,7 +3040,6 @@ Clinical Translation Guidelines:
 
         saveSettingsToStorage();
         renderBanners();
-        updateLiveCardUI();
         closeSettingsModal();
         showToast('설정을 이 기기(localStorage)에 저장했습니다.');
       });
@@ -3041,6 +3071,7 @@ Clinical Translation Guidelines:
         try {
           const sample = await requestTranslation('어깨에 힘을 빼고 천천히 내려 보세요.', 'ko-en', {
             overrideSettings: draftSettings,
+            includeContext: false,
             onResolved: (info) => {
               resolvedInfo = info;
             },
@@ -3092,28 +3123,29 @@ Clinical Translation Guidelines:
         showToast('네트워크 연결이 끊겼습니다.');
       });
 
-      // Prevent background orphan mic sessions when tab closes
       window.addEventListener('beforeunload', () => {
         if (state.isListening) {
           stopSpeechSession(false);
         }
       });
 
-      // Expose pure helper for automated testing if needed
       window.__PT_TRANSLATOR__ = {
         parseTriggerWord,
         getState: () => ({
           direction: state.direction,
           isListening: state.isListening,
-          cardCount: state.cards.length,
+          awaitingNextTurn: state.awaitingNextTurn,
+          activeSource: state.activeTurn.sourceText,
+          historyCount: state.history.length,
         }),
       };
 
       // Initial Boot
+      state.activeTurn = createEmptyTurn('ko-en');
       applyFontScale(state.settings.fontScale);
       setDirection('ko-en', { silent: true });
       renderBanners();
-      renderCards();
+      renderWorkspace();
     })();
   </script>
 </body>
