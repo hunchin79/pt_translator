@@ -217,13 +217,51 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Mode Switcher Tabs (Review Translate vs Live Simultaneous) */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 7px;
+      padding: 3px;
+      border-radius: 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .mode-tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 8px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .mode-tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
     /* Large Manual Turn Switcher */
     .turn-switcher {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 4px;
-      border-radius: 14px;
+      gap: 5px;
+      padding: 3px;
+      border-radius: 13px;
       background-color: var(--bg-subtle);
       border: 1px solid var(--border-hairline);
     }
@@ -233,8 +271,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 50px;
-      padding: 6px 8px;
+      min-height: 44px;
+      padding: 5px 8px;
       border: none;
       border-radius: 10px;
       background: transparent;
@@ -249,7 +287,7 @@
     }
 
     .turn-btn-main {
-      font-size: 16.5px;
+      font-size: 15.5px;
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.2;
@@ -257,7 +295,7 @@
 
     .turn-btn-sub {
       margin-top: 2px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 500;
       opacity: 0.86;
       line-height: 1.1;
@@ -863,6 +901,250 @@
       box-shadow: none;
     }
 
+    /* Review Mode Editable Source Box */
+    .review-source-box {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      gap: 6px;
+    }
+
+    .review-source-textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 92px;
+      padding: 2px 0;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: var(--fs-source);
+      font-weight: 600;
+      line-height: var(--lh-source);
+      color: var(--text-primary);
+      resize: none;
+      outline: none;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .review-source-textarea::placeholder {
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.55;
+    }
+
+    .review-interim-bar {
+      flex-shrink: 0;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--bg-canvas);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-interim);
+      font-size: 14px;
+      font-style: italic;
+      line-height: 1.4;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    /* Review Mode 3-Button Bottom Control Dock */
+    .review-controls {
+      display: grid;
+      grid-template-columns: 48px 1fr 1.25fr;
+      gap: 7px;
+      align-items: stretch;
+    }
+
+    .review-relisten-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .review-relisten-btn:active {
+      transform: scale(0.96);
+    }
+
+    .review-mic-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 52px;
+      padding: 0 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--ko-en-accent);
+      background: var(--ko-en-tint);
+      color: var(--ko-en-text);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .app-shell[data-direction="en-ko"] .review-mic-btn:not(.listening) {
+      border-color: var(--en-ko-accent);
+      background: var(--en-ko-tint);
+      color: var(--en-ko-text);
+    }
+
+    .review-mic-btn:active {
+      transform: scale(0.98);
+    }
+
+    .review-mic-btn.listening {
+      border-color: var(--rec-red);
+      background: var(--rec-red);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(217, 45, 32, 0.3);
+    }
+
+    .review-mic-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .review-translate-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 52px;
+      padding: 0 12px;
+      border-radius: 14px;
+      border: none;
+      background: var(--ko-en-accent);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(14, 107, 107, 0.24);
+      transition: background-color 0.2s ease, opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .app-shell[data-direction="en-ko"] .review-translate-btn {
+      background: var(--en-ko-accent);
+      box-shadow: 0 4px 12px rgba(34, 84, 138, 0.24);
+    }
+
+    .review-translate-btn:active {
+      transform: scale(0.98);
+    }
+
+    .review-translate-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Translation Pane TTS Buttons */
+    .rate-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rate-chip-btn:hover {
+      background: #FFFFFF;
+      color: var(--text-primary);
+    }
+
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .speak-btn.ready {
+      background: var(--ko-en-tint);
+      color: var(--ko-en-text);
+      border-color: rgba(14, 107, 107, 0.28);
+    }
+
+    .split-workspace[data-pane-dir="en-ko"] .speak-btn.ready {
+      background: var(--en-ko-tint);
+      color: var(--en-ko-text);
+      border-color: rgba(34, 84, 138, 0.28);
+    }
+
+    .speak-btn.speaking {
+      background: var(--rec-red);
+      color: #FFFFFF;
+      border-color: var(--rec-red);
+    }
+
+    .speak-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .history-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-speak-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid currentColor;
+      background: rgba(255, 255, 255, 0.78);
+      color: inherit;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .history-speak-btn.speaking {
+      background: var(--rec-red);
+      border-color: var(--rec-red);
+      color: #FFFFFF;
+    }
+
     /* Toast Notification */
     .toast {
       position: fixed;
@@ -1226,7 +1508,7 @@
   </style>
 </head>
 <body>
-  <div class="app-shell" id="appShell" data-direction="ko-en">
+  <div class="app-shell" id="appShell" data-mode="review" data-direction="ko-en">
     <!-- Top Header -->
     <header class="app-header">
       <div class="header-top-row">
@@ -1260,15 +1542,25 @@
         </div>
       </div>
 
+      <!-- 2-Mode Tab Switcher -->
+      <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="통역 모드 선택">
+        <button type="button" class="mode-tab-btn active" id="tabReviewBtn" data-mode="review" role="tab" aria-selected="true">
+          <span>검수 번역</span>
+        </button>
+        <button type="button" class="mode-tab-btn" id="tabLiveBtn" data-mode="live" role="tab" aria-selected="false">
+          <span>동시 통역</span>
+        </button>
+      </div>
+
       <!-- Large Manual Turn Switcher -->
       <div class="turn-switcher" role="group" aria-label="번역 방향 수동 전환">
         <button type="button" class="turn-btn active" id="dirKoEnBtn" data-dir="ko-en" aria-pressed="true">
           <span class="turn-btn-main">한 → 영</span>
-          <span class="turn-btn-sub">치료사 · 끝말 ‘통역’</span>
+          <span class="turn-btn-sub" id="dirKoEnSub">치료사 → 환자</span>
         </button>
         <button type="button" class="turn-btn" id="dirEnKoBtn" data-dir="en-ko" aria-pressed="false">
           <span class="turn-btn-main">영 → 한</span>
-          <span class="turn-btn-sub">환자 · 끝말 ‘over’</span>
+          <span class="turn-btn-sub" id="dirEnKoSub">환자 → 치료사</span>
         </button>
       </div>
     </header>
@@ -1278,13 +1570,13 @@
 
     <!-- 2-Pane Split Translator Workspace -->
     <main class="split-workspace" id="splitWorkspace" data-pane-dir="ko-en">
-      <!-- Turn waiting notice when switched and awaiting opposite speaker -->
+      <!-- Turn waiting notice (live mode only) -->
       <div class="turn-wait-strip" id="turnWaitStrip">
-        <span id="turnWaitMsg">영 → 한 듣기 대기 중 · 환자가 말하면 새 화면으로 바뀝니다</span>
+        <span id="turnWaitMsg">영 → 한 대기 중 · 말하면 새 화면으로 전환</span>
         <button type="button" class="turn-wait-new-btn" id="startFreshTurnBtn">지금 비우기</button>
       </div>
 
-      <!-- TOP PANE: Source Speech (Confirmed + Live Interim) -->
+      <!-- TOP PANE: Source Speech (Review Editable Textarea OR Live Display) -->
       <section class="translator-pane source-pane" aria-label="말한 원문 영역">
         <div class="pane-header source-header">
           <div class="pane-title-group">
@@ -1297,13 +1589,25 @@
             <span class="status-chip hidden" id="editedChip">수정됨</span>
           </div>
           <div class="pane-actions">
-            <button type="button" class="pane-action-btn" id="editSourceBtn" title="원문 직접 수정">수정</button>
+            <button type="button" class="pane-action-btn hidden" id="editSourceBtn" title="원문 직접 수정">수정</button>
             <button type="button" class="pane-action-btn" id="resetTurnBtn" title="현재 창 비우고 새로 시작">새 문장</button>
           </div>
         </div>
 
         <div class="pane-body" id="sourcePaneBody">
-          <button type="button" class="source-tap-area" id="sourceTapArea" title="탭하여 원문 수정">
+          <!-- Review Mode: Direct Editable Textarea + Interim Bar -->
+          <div class="review-source-box" id="reviewSourceBox">
+            <textarea
+              class="review-source-textarea"
+              id="reviewSourceTextarea"
+              aria-label="검수할 원문 입력란"
+              placeholder="음성 입력으로 말하거나 키보드로 직접 입력한 뒤, 확인 후 아래 '영어로 번역' 버튼을 누르세요."
+            ></textarea>
+            <div class="review-interim-bar hidden" id="reviewInterimBar"></div>
+          </div>
+
+          <!-- Live Mode: Tap-to-Edit Display -->
+          <button type="button" class="source-tap-area hidden" id="sourceTapArea" title="탭하여 원문 수정">
             <span class="pane-placeholder" id="sourcePlaceholder">
               하단 <strong>마이크 시작</strong>을 누르고 말씀하시면 여기에 원문이 이어서 표시됩니다.<br />
               중간 인식은 <em>회색 이탤릭</em>, 확정 문장은 진한 글씨로 보이며, 탭해서 바로 고치고 <strong>재번역</strong>할 수 있습니다.
@@ -1311,6 +1615,7 @@
             <span class="source-confirmed hidden" id="sourceConfirmedEl"></span><span class="source-interim hidden" id="sourceInterimEl"></span>
           </button>
 
+          <!-- Live Mode: Inline Source Editor -->
           <div class="source-editor-box hidden" id="sourceEditorBox">
             <textarea
               class="source-textarea"
@@ -1338,13 +1643,22 @@
             </span>
           </div>
           <div class="pane-actions">
+            <button type="button" class="rate-chip-btn" id="ttsRateBtn" title="읽어주기 속도 변경 (1.0x / 0.85x / 1.15x)">1.0x</button>
+            <button type="button" class="speak-btn" id="speakTranslationBtn" title="번역문 음성으로 읽어주기" disabled>
+              <svg id="speakBtnIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <span id="speakBtnLabel">읽어주기</span>
+            </button>
             <button type="button" class="pane-action-btn" id="copyCurrentBtn" title="현재 원문·번역 복사">복사</button>
           </div>
         </div>
 
         <div class="pane-body" id="translationPaneBody" aria-live="polite">
           <p class="pane-placeholder" id="translationPlaceholder">
-            위에서 말하거나 직접 입력한 문장이 재활·도수치료 문맥에 맞춰 여기에 크게 번역됩니다.
+            위에서 말하거나 직접 입력한 뒤 <strong>영어로 번역</strong>을 누르면 재활·도수치료 문맥에 맞춰 여기에 크게 번역됩니다.
           </p>
           <p class="translation-output hidden" id="translationOutputEl"></p>
           <div class="translation-error-box hidden" id="translationErrorBox">
@@ -1360,7 +1674,32 @@
 
     <!-- Bottom Thumb-Zone Control Dock -->
     <footer class="bottom-dock">
-      <form class="manual-form" id="manualForm">
+      <!-- Review Mode Controls (Default) -->
+      <div class="review-controls" id="reviewControls">
+        <button type="button" class="review-relisten-btn" id="reviewRelistenBtn" aria-label="방금 구간 다시 듣기" title="방금 구간 다시 듣기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="review-mic-btn" id="reviewMicBtn" aria-pressed="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+          <span id="reviewMicLabel">음성 입력</span>
+        </button>
+
+        <button type="button" class="review-translate-btn" id="reviewTranslateBtn" disabled>
+          <span id="reviewTranslateLabel">영어로 번역</span>
+        </button>
+      </div>
+
+      <!-- Live Simultaneous Mode Controls -->
+      <form class="manual-form hidden" id="manualForm">
         <textarea
           id="manualInput"
           class="manual-input"
@@ -1371,7 +1710,7 @@
         <button type="submit" class="manual-submit-btn" id="manualSubmitBtn" disabled>번역</button>
       </form>
 
-      <div class="voice-controls">
+      <div class="voice-controls hidden" id="liveVoiceControls">
         <button type="button" class="relisten-btn" id="relistenBtn" title="마이크를 초기화하고 방금 구간을 다시 듣습니다">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="1 4 1 10 7 10"></polyline>
@@ -1435,7 +1774,7 @@
         <div class="privacy-box">
           <strong>개인정보 및 저장 안내</strong><br />
           • API 키는 이 기기의 브라우저 <code>localStorage</code>에만 저장됩니다.<br />
-          • 음성 오디오 파일은 녹음·저장하지 않으며, 음성 출력(TTS)도 사용하지 않습니다.
+          • 음성 오디오 파일은 녹음·저장하지 않으며, ‘읽어주기’를 눌렀을 때만 기기 음성으로 읽어줍니다.
         </div>
 
         <div class="field-group">
@@ -1503,10 +1842,19 @@
           </div>
         </div>
 
+        <div class="field-group">
+          <span class="field-label">음성 읽어주기 속도</span>
+          <div class="segmented-3" role="group" aria-label="읽어주기 속도 선택">
+            <button type="button" class="seg-option" data-tts-rate="0.85">천천히 0.85x</button>
+            <button type="button" class="seg-option" data-tts-rate="1">보통 1.0x</button>
+            <button type="button" class="seg-option" data-tts-rate="1.15">빠르게 1.15x</button>
+          </div>
+        </div>
+
         <div class="toggle-row">
           <div>
             <div class="field-label">키워드 자동 턴 전환</div>
-            <div class="field-hint">한→영 끝말 “통역” / 영→한 끝말 “over · 오버” 감지 시 자동 전환</div>
+            <div class="field-hint">(동시 통역 탭) 한→영 끝말 “통역” / 영→한 끝말 “over · 오버” 감지 시 자동 전환</div>
           </div>
           <label class="switch" aria-label="키워드 자동 턴 전환">
             <input type="checkbox" id="autoSwitchToggle" checked />
@@ -1632,11 +1980,20 @@ Clinical Translation Guidelines:
         };
       }
 
+      const SpeechSynthesisApi = window.speechSynthesis || null;
+      const SpeechSynthesisUtteranceCtor = window.SpeechSynthesisUtterance || null;
+      const TTS_RATES = [0.85, 1, 1.15];
+
       const state = {
+        mode: 'review',     // 'review' (default) | 'live'
         direction: 'ko-en', // Current active listening/input direction
-        activeTurn: null,   // Initialized below after formatTime exists
-        awaitingNextTurn: false, // True right after turn switch while showing previous turn for reading
-        history: [],        // Archived completed turns
+        turns: {
+          review: null,
+          live: null,
+        },
+        activeTurn: null,   // Points to state.turns[state.mode]
+        awaitingNextTurn: false, // True right after turn switch in live mode while showing previous turn
+        history: [],        // Shared archived completed turns
         isEditingSource: false,
         isListening: false,
         recognition: null,
@@ -1651,6 +2008,12 @@ Clinical Translation Guidelines:
         lastAutoSwitchFromDir: null,
         lastAutoSwitchWasEmpty: false,
         runtimeError: null,
+        // TTS state
+        isSpeaking: false,
+        speakingId: null, // 'current' or history turn id
+        currentUtterance: null,
+        availableVoices: [],
+        ttsStartTimer: null,
         settings: loadSettings(),
       };
 
@@ -1661,6 +2024,7 @@ Clinical Translation Guidelines:
           apiKey: '',
           customBaseUrl: '',
           fontScale: 'normal',
+          ttsRate: 1,
           autoSwitch: true,
         };
         try {
@@ -1677,12 +2041,15 @@ Clinical Translation Guidelines:
           if (provider === 'gemini' && model === 'gemini-2.5-flash') {
             model = PROVIDER_DEFAULTS.gemini.model;
           }
+          const parsedRate = Number(parsed.ttsRate);
+          const ttsRate = TTS_RATES.includes(parsedRate) ? parsedRate : 1;
           return {
             provider,
             model,
             apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
             customBaseUrl: typeof parsed.customBaseUrl === 'string' ? parsed.customBaseUrl : '',
             fontScale: ['normal', 'large', 'xlarge'].includes(parsed.fontScale) ? parsed.fontScale : 'normal',
+            ttsRate,
             autoSwitch: typeof parsed.autoSwitch === 'boolean' ? parsed.autoSwitch : true,
           };
         } catch {
@@ -1703,8 +2070,12 @@ Clinical Translation Guidelines:
          ===================================================================== */
       const els = {
         appShell: document.getElementById('appShell'),
+        tabReviewBtn: document.getElementById('tabReviewBtn'),
+        tabLiveBtn: document.getElementById('tabLiveBtn'),
         dirKoEnBtn: document.getElementById('dirKoEnBtn'),
         dirEnKoBtn: document.getElementById('dirEnKoBtn'),
+        dirKoEnSub: document.getElementById('dirKoEnSub'),
+        dirEnKoSub: document.getElementById('dirEnKoSub'),
         openHistoryBtn: document.getElementById('openHistoryBtn'),
         historyCountBadge: document.getElementById('historyCountBadge'),
         copyAllBtn: document.getElementById('copyAllBtn'),
@@ -1722,6 +2093,9 @@ Clinical Translation Guidelines:
         editSourceBtn: document.getElementById('editSourceBtn'),
         resetTurnBtn: document.getElementById('resetTurnBtn'),
         sourcePaneBody: document.getElementById('sourcePaneBody'),
+        reviewSourceBox: document.getElementById('reviewSourceBox'),
+        reviewSourceTextarea: document.getElementById('reviewSourceTextarea'),
+        reviewInterimBar: document.getElementById('reviewInterimBar'),
         sourceTapArea: document.getElementById('sourceTapArea'),
         sourcePlaceholder: document.getElementById('sourcePlaceholder'),
         sourceConfirmedEl: document.getElementById('sourceConfirmedEl'),
@@ -1733,6 +2107,10 @@ Clinical Translation Guidelines:
         // Bottom Translation Pane
         targetLangLabel: document.getElementById('targetLangLabel'),
         translatingIndicator: document.getElementById('translatingIndicator'),
+        ttsRateBtn: document.getElementById('ttsRateBtn'),
+        speakTranslationBtn: document.getElementById('speakTranslationBtn'),
+        speakBtnIcon: document.getElementById('speakBtnIcon'),
+        speakBtnLabel: document.getElementById('speakBtnLabel'),
         copyCurrentBtn: document.getElementById('copyCurrentBtn'),
         translationPaneBody: document.getElementById('translationPaneBody'),
         translationPlaceholder: document.getElementById('translationPlaceholder'),
@@ -1742,9 +2120,16 @@ Clinical Translation Guidelines:
         retryTranslateBtn: document.getElementById('retryTranslateBtn'),
         errorOpenSettingsBtn: document.getElementById('errorOpenSettingsBtn'),
         // Bottom Dock
+        reviewControls: document.getElementById('reviewControls'),
+        reviewRelistenBtn: document.getElementById('reviewRelistenBtn'),
+        reviewMicBtn: document.getElementById('reviewMicBtn'),
+        reviewMicLabel: document.getElementById('reviewMicLabel'),
+        reviewTranslateBtn: document.getElementById('reviewTranslateBtn'),
+        reviewTranslateLabel: document.getElementById('reviewTranslateLabel'),
         manualForm: document.getElementById('manualForm'),
         manualInput: document.getElementById('manualInput'),
         manualSubmitBtn: document.getElementById('manualSubmitBtn'),
+        liveVoiceControls: document.getElementById('liveVoiceControls'),
         relistenBtn: document.getElementById('relistenBtn'),
         micToggleBtn: document.getElementById('micToggleBtn'),
         micBtnLabel: document.getElementById('micBtnLabel'),
@@ -2256,24 +2641,36 @@ Clinical Translation Guidelines:
       /* =====================================================================
          7. Active Turn Management & 2-Pane Rendering
          ===================================================================== */
-      function archiveCurrentTurnIfNeeded() {
-        const cur = state.activeTurn;
-        if (cur && cur.sourceText.trim()) {
-          state.history.push({
-            id: cur.id,
-            direction: cur.direction,
-            sourceText: cur.sourceText.trim(),
-            translatedText: cur.translatedText.trim(),
-            status: cur.status,
-            edited: cur.edited,
-            timestamp: cur.timestamp,
-          });
+      function setActiveTurnObj(turnObj) {
+        state.turns[state.mode] = turnObj;
+        state.activeTurn = turnObj;
+      }
+
+      function archiveTurnIfNeeded(turn) {
+        if (turn && turn.sourceText.trim()) {
+          const exists = state.history.some((h) => h.id === turn.id);
+          if (!exists) {
+            state.history.push({
+              id: turn.id,
+              direction: turn.direction,
+              sourceText: turn.sourceText.trim(),
+              translatedText: turn.translatedText.trim(),
+              status: turn.status,
+              edited: turn.edited,
+              timestamp: turn.timestamp,
+            });
+          }
         }
       }
 
+      function archiveCurrentTurnIfNeeded() {
+        archiveTurnIfNeeded(state.activeTurn);
+      }
+
       function rotateToFreshTurn(newDir) {
+        stopSpeaking();
         archiveCurrentTurnIfNeeded();
-        state.activeTurn = createEmptyTurn(newDir);
+        setActiveTurnObj(createEmptyTurn(newDir));
         state.awaitingNextTurn = false;
         state.isEditingSource = false;
         renderWorkspace();
@@ -2336,41 +2733,244 @@ Clinical Translation Guidelines:
 
         try {
           const translated = await requestTranslation(turn.sourceText, turn.direction);
-          // Ignore stale response if turn changed or a newer utterance superseded this request
-          if (!state.activeTurn || state.activeTurn.id !== targetTurnId || state.activeTurn.translationSeq !== seq) {
+          // Match by turn id across either mode so switching tabs mid-request still saves the result cleanly
+          const matchTurn =
+            state.turns.review?.id === targetTurnId
+              ? state.turns.review
+              : state.turns.live?.id === targetTurnId
+              ? state.turns.live
+              : null;
+          if (!matchTurn || matchTurn.translationSeq !== seq) {
             return;
           }
-          state.activeTurn.translatedText = translated;
-          state.activeTurn.status = 'done';
-          state.activeTurn.errorMsg = '';
-          state.activeTurn.isAuthError = false;
-          renderWorkspace();
+          matchTurn.translatedText = translated;
+          matchTurn.status = 'done';
+          matchTurn.errorMsg = '';
+          matchTurn.isAuthError = false;
+          if (state.activeTurn.id === targetTurnId) {
+            renderWorkspace();
+          }
         } catch (err) {
-          if (!state.activeTurn || state.activeTurn.id !== targetTurnId || state.activeTurn.translationSeq !== seq) {
+          const matchTurn =
+            state.turns.review?.id === targetTurnId
+              ? state.turns.review
+              : state.turns.live?.id === targetTurnId
+              ? state.turns.live
+              : null;
+          if (!matchTurn || matchTurn.translationSeq !== seq) {
             return;
           }
-          state.activeTurn.status = 'error';
-          state.activeTurn.errorMsg = err.message || '번역에 실패했습니다.';
-          state.activeTurn.isAuthError = Boolean(err.isAuthError || err.code === 'NO_KEY');
-          renderWorkspace();
+          matchTurn.status = 'error';
+          matchTurn.errorMsg = err.message || '번역에 실패했습니다.';
+          matchTurn.isAuthError = Boolean(err.isAuthError || err.code === 'NO_KEY');
+          if (state.activeTurn.id === targetTurnId) {
+            renderWorkspace();
+          }
+        }
+      }
+
+      /* =====================================================================
+         7b. Read-Aloud TTS Engine (Manual Button Only — Never Auto-Play)
+         ===================================================================== */
+      function loadVoices() {
+        if (!SpeechSynthesisApi) return;
+        try {
+          state.availableVoices = SpeechSynthesisApi.getVoices() || [];
+        } catch {
+          state.availableVoices = [];
+        }
+      }
+
+      if (SpeechSynthesisApi) {
+        loadVoices();
+        if (typeof SpeechSynthesisApi.addEventListener === 'function') {
+          SpeechSynthesisApi.addEventListener('voiceschanged', loadVoices);
+        } else {
+          SpeechSynthesisApi.onvoiceschanged = loadVoices;
+        }
+      }
+
+      function pickVoiceForLang(targetLang) {
+        const voices = state.availableVoices.length
+          ? state.availableVoices
+          : (SpeechSynthesisApi?.getVoices?.() || []);
+        if (!voices.length) return null;
+        const lower = targetLang.toLowerCase();
+        const prefix = lower.split('-')[0];
+        return (
+          voices.find((v) => v.lang && v.lang.toLowerCase() === lower) ||
+          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(`${prefix}-`)) ||
+          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) ||
+          null
+        );
+      }
+
+      function formatRateLabel(rate) {
+        const r = Number(rate) || 1;
+        return Number.isInteger(r) ? `${r.toFixed(1)}x` : `${r}x`;
+      }
+
+      function getSpeakIconSvg(speaking) {
+        if (speaking) {
+          return '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"></rect>';
+        }
+        return '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+      }
+
+      function updateTtsUI() {
+        const supported = Boolean(SpeechSynthesisApi && SpeechSynthesisUtteranceCtor);
+        const turn = state.activeTurn;
+        const hasTranslation = Boolean(turn && turn.translatedText.trim() && turn.status !== 'error');
+        const speakingCurrent = state.isSpeaking && state.speakingId === 'current';
+
+        els.ttsRateBtn.textContent = formatRateLabel(state.settings.ttsRate);
+        els.ttsRateBtn.disabled = !supported;
+
+        els.speakTranslationBtn.disabled = !supported || (!hasTranslation && !speakingCurrent);
+        els.speakTranslationBtn.classList.toggle('ready', hasTranslation && !speakingCurrent);
+        els.speakTranslationBtn.classList.toggle('speaking', speakingCurrent);
+        els.speakBtnIcon.innerHTML = getSpeakIconSvg(speakingCurrent);
+        els.speakBtnLabel.textContent = speakingCurrent ? '정지' : '읽어주기';
+
+        // Sync history modal play buttons if open
+        document.querySelectorAll('.history-speak-btn[data-turn-id]').forEach((btn) => {
+          const active = state.isSpeaking && state.speakingId === btn.dataset.turnId;
+          btn.classList.toggle('speaking', active);
+          const lbl = btn.querySelector('.history-speak-label');
+          if (lbl) lbl.textContent = active ? '정지' : '읽기';
+        });
+      }
+
+      function stopSpeaking() {
+        if (state.ttsStartTimer) {
+          clearTimeout(state.ttsStartTimer);
+          state.ttsStartTimer = null;
+        }
+        if (SpeechSynthesisApi) {
+          try {
+            SpeechSynthesisApi.cancel();
+          } catch {
+            // Ignore cancel errors
+          }
+        }
+        state.isSpeaking = false;
+        state.speakingId = null;
+        state.currentUtterance = null;
+        updateTtsUI();
+      }
+
+      function speakText(text, direction, speakingId = 'current') {
+        if (!SpeechSynthesisApi || !SpeechSynthesisUtteranceCtor) {
+          showToast('이 브라우저에서는 음성 읽어주기를 지원하지 않습니다.');
+          return;
+        }
+        const cleanText = String(text || '').trim();
+        if (!cleanText) {
+          showToast('읽어줄 번역문이 없습니다.');
+          return;
+        }
+
+        // Toggle off if tapping the currently playing item
+        if (state.isSpeaking && state.speakingId === speakingId) {
+          stopSpeaking();
+          return;
+        }
+
+        // CRITICAL: Stop STT first so the mic never transcribes the phone's own speaker output
+        if (state.isListening) {
+          stopSpeechSession(false);
+        }
+
+        const wasActive = Boolean(state.isSpeaking || SpeechSynthesisApi.speaking || SpeechSynthesisApi.pending);
+        if (state.ttsStartTimer) {
+          clearTimeout(state.ttsStartTimer);
+          state.ttsStartTimer = null;
+        }
+
+        const runSpeak = () => {
+          const targetLang = direction === 'ko-en' ? 'en-US' : 'ko-KR';
+          const utterance = new SpeechSynthesisUtteranceCtor(cleanText);
+          utterance.lang = targetLang;
+          utterance.rate = Number(state.settings.ttsRate) || 1;
+          const voice = pickVoiceForLang(targetLang);
+          if (voice) {
+            utterance.voice = voice;
+          }
+
+          state.currentUtterance = utterance;
+          state.isSpeaking = true;
+          state.speakingId = speakingId;
+          updateTtsUI();
+
+          utterance.onend = () => {
+            if (state.currentUtterance !== utterance) return;
+            state.isSpeaking = false;
+            state.speakingId = null;
+            state.currentUtterance = null;
+            updateTtsUI();
+          };
+          utterance.onerror = () => {
+            if (state.currentUtterance !== utterance) return;
+            state.isSpeaking = false;
+            state.speakingId = null;
+            state.currentUtterance = null;
+            updateTtsUI();
+          };
+
+          try {
+            SpeechSynthesisApi.speak(utterance);
+          } catch {
+            state.isSpeaking = false;
+            state.speakingId = null;
+            state.currentUtterance = null;
+            updateTtsUI();
+            showToast('음성 재생을 시작하지 못했습니다.');
+          }
+        };
+
+        if (wasActive) {
+          try {
+            SpeechSynthesisApi.cancel();
+          } catch {
+            // Ignore cancel errors
+          }
+          state.ttsStartTimer = setTimeout(() => {
+            state.ttsStartTimer = null;
+            runSpeak();
+          }, 60);
+        } else {
+          runSpeak();
         }
       }
 
       function renderWorkspace() {
         const turn = state.activeTurn;
+        const isReview = state.mode === 'review';
         const paneDir = turn.direction;
         const isKoEnPane = paneDir === 'ko-en';
 
+        els.appShell.dataset.mode = state.mode;
         els.splitWorkspace.dataset.paneDir = paneDir;
+
+        // Mode tabs
+        els.tabReviewBtn.classList.toggle('active', isReview);
+        els.tabReviewBtn.setAttribute('aria-selected', String(isReview));
+        els.tabLiveBtn.classList.toggle('active', !isReview);
+        els.tabLiveBtn.setAttribute('aria-selected', String(!isReview));
+
+        // Direction button subtitles
+        els.dirKoEnSub.textContent = isReview ? '치료사 → 환자' : '치료사 · 끝말 ‘통역’';
+        els.dirEnKoSub.textContent = isReview ? '환자 → 치료사' : '환자 · 끝말 ‘over’';
+
+        // Labels
         els.sourceLangLabel.textContent = isKoEnPane ? '한국어 · 치료사' : 'English · 환자';
         els.targetLangLabel.textContent = isKoEnPane ? 'English · 번역' : '한국어 · 번역';
 
         // History badge
-        const totalHistory = state.history.length;
-        els.historyCountBadge.textContent = String(totalHistory);
+        els.historyCountBadge.textContent = String(state.history.length);
 
-        // Turn wait notice (shown when direction switched after a completed turn and awaiting opposite speaker)
-        const showWaitStrip = state.awaitingNextTurn && Boolean(turn.sourceText.trim());
+        // Turn wait notice (live mode only)
+        const showWaitStrip = !isReview && state.awaitingNextTurn && Boolean(turn.sourceText.trim());
         els.turnWaitStrip.classList.toggle('visible', showWaitStrip);
         if (showWaitStrip) {
           els.turnWaitMsg.textContent =
@@ -2379,43 +2979,88 @@ Clinical Translation Guidelines:
               : '한 → 영 대기 중 · 말하면 새 화면으로 전환';
         }
 
-        // Live listening pill (only shows on source pane when actively listening in active turn or idle empty pane)
-        const showLivePill = state.isListening && (!state.awaitingNextTurn || !turn.sourceText.trim());
+        // Live listening pill
+        const showLivePill = state.isListening && (isReview || !state.awaitingNextTurn || !turn.sourceText.trim());
         els.livePill.classList.toggle('visible', showLivePill);
-        els.editedChip.classList.toggle('hidden', !turn.edited);
+        els.editedChip.classList.toggle('hidden', isReview || !turn.edited);
 
-        // Source Pane Content vs Inline Editor
+        // Toggle Top Source Pane View: Review Textarea vs Live Display
+        els.reviewSourceBox.classList.toggle('hidden', !isReview);
+
         const hasConfirmed = Boolean(turn.sourceText.trim());
-        const showInterimOnPane = Boolean(state.liveInterimText.trim()) && !state.isEditingSource && !state.awaitingNextTurn;
+        const isTranslating = turn.status === 'translating';
 
-        els.sourceTapArea.classList.toggle('hidden', state.isEditingSource);
-        els.sourceEditorBox.classList.toggle('hidden', !state.isEditingSource);
-        els.editSourceBtn.classList.toggle('hidden', state.isEditingSource || !hasConfirmed);
+        if (isReview) {
+          els.sourceTapArea.classList.add('hidden');
+          els.sourceEditorBox.classList.add('hidden');
+          els.editSourceBtn.classList.add('hidden');
 
-        if (!state.isEditingSource) {
-          const showPlaceholder = !hasConfirmed && !showInterimOnPane;
-          els.sourcePlaceholder.classList.toggle('hidden', !showPlaceholder);
-          els.sourceConfirmedEl.classList.toggle('hidden', !hasConfirmed);
-          els.sourceInterimEl.classList.toggle('hidden', !showInterimOnPane);
+          els.reviewSourceTextarea.placeholder = isKoEnPane
+            ? "음성 입력으로 말하거나 키보드로 직접 입력한 뒤, 확인 후 아래 '영어로 번역' 버튼을 누르세요."
+            : "Dictate with voice or type English here, verify the text, then tap '한국어로 번역'.";
 
-          if (hasConfirmed) {
-            els.sourceConfirmedEl.textContent = turn.sourceText;
+          if (els.reviewSourceTextarea.value !== turn.sourceText) {
+            els.reviewSourceTextarea.value = turn.sourceText;
+            if (state.isListening) {
+              els.reviewSourceTextarea.scrollTop = els.reviewSourceTextarea.scrollHeight;
+            }
           }
-          if (showInterimOnPane) {
-            els.sourceInterimEl.textContent = (hasConfirmed ? ' ' : '') + state.liveInterimText.trim();
-          }
 
-          requestAnimationFrame(() => {
-            els.sourcePaneBody.scrollTop = els.sourcePaneBody.scrollHeight;
-          });
+          const interim = state.liveInterimText.trim();
+          els.reviewInterimBar.classList.toggle('hidden', !interim);
+          if (interim) {
+            els.reviewInterimBar.textContent = `인식 중: ${interim}`;
+          }
+        } else {
+          const showInterimOnPane = Boolean(state.liveInterimText.trim()) && !state.isEditingSource && !state.awaitingNextTurn;
+
+          els.sourceTapArea.classList.toggle('hidden', state.isEditingSource);
+          els.sourceEditorBox.classList.toggle('hidden', !state.isEditingSource);
+          els.editSourceBtn.classList.toggle('hidden', state.isEditingSource || !hasConfirmed);
+
+          if (!state.isEditingSource) {
+            const showPlaceholder = !hasConfirmed && !showInterimOnPane;
+            els.sourcePlaceholder.classList.toggle('hidden', !showPlaceholder);
+            els.sourceConfirmedEl.classList.toggle('hidden', !hasConfirmed);
+            els.sourceInterimEl.classList.toggle('hidden', !showInterimOnPane);
+
+            if (hasConfirmed) {
+              els.sourceConfirmedEl.textContent = turn.sourceText;
+            }
+            if (showInterimOnPane) {
+              els.sourceInterimEl.textContent = (hasConfirmed ? ' ' : '') + state.liveInterimText.trim();
+            }
+
+            requestAnimationFrame(() => {
+              els.sourcePaneBody.scrollTop = els.sourcePaneBody.scrollHeight;
+            });
+          }
         }
 
-        // Translation Pane Content
-        const isTranslating = turn.status === 'translating';
+        // Toggle Bottom Control Dock: Review vs Live
+        els.reviewControls.classList.toggle('hidden', !isReview);
+        els.manualForm.classList.toggle('hidden', isReview);
+        els.liveVoiceControls.classList.toggle('hidden', isReview);
+
+        // Update Review Translate CTA
+        const ctaTargetLabel = isKoEnPane ? '영어로 번역' : '한국어로 번역';
+        els.reviewTranslateLabel.textContent = isTranslating ? '번역 중...' : ctaTargetLabel;
+        els.reviewTranslateBtn.disabled = isTranslating || (!hasConfirmed && !state.liveInterimText.trim());
+
+        // Translation Pane Placeholder & Content
         els.translatingIndicator.classList.toggle('hidden', !isTranslating);
 
         const hasTranslation = Boolean(turn.translatedText.trim());
         const isError = turn.status === 'error';
+
+        if (isReview) {
+          els.translationPlaceholder.innerHTML = isKoEnPane
+            ? '위에서 말하거나 직접 입력한 뒤 <strong>영어로 번역</strong>을 누르면 재활·도수치료 문맥에 맞춰 여기에 크게 번역됩니다.'
+            : '위에서 말하거나 직접 입력한 뒤 <strong>한국어로 번역</strong>을 누르면 재활·도수치료 문맥에 맞춰 여기에 크게 번역됩니다.';
+        } else {
+          els.translationPlaceholder.textContent =
+            '위에서 말하거나 직접 입력한 문장이 재활·도수치료 문맥에 맞춰 여기에 크게 번역됩니다.';
+        }
 
         els.translationPlaceholder.classList.toggle('hidden', hasTranslation || isTranslating || isError);
         els.translationOutputEl.classList.toggle('hidden', !hasTranslation || isError);
@@ -2432,11 +3077,82 @@ Clinical Translation Guidelines:
           els.translationErrorText.textContent = turn.errorMsg;
           els.errorOpenSettingsBtn.classList.toggle('hidden', !(turn.isAuthError || !state.settings.apiKey.trim()));
         }
+
+        updateTtsUI();
       }
 
       /* =====================================================================
-         8. Inline Source Editing & Re-translation
+         8. Mode Switching, Review Input & Inline Editing
          ===================================================================== */
+      function setMode(newMode) {
+        if (newMode !== 'review' && newMode !== 'live') return;
+        if (state.mode === newMode) return;
+
+        stopSpeaking();
+        if (state.isListening) {
+          stopSpeechSession(false);
+        }
+        if (state.translateDebounceTimer) {
+          clearTimeout(state.translateDebounceTimer);
+          state.translateDebounceTimer = null;
+        }
+
+        state.mode = newMode;
+        state.activeTurn = state.turns[newMode];
+        state.isEditingSource = false;
+        state.awaitingNextTurn = false;
+        state.liveInterimText = '';
+
+        setDirection(state.activeTurn.direction, { silent: true });
+        updateVoiceControlsUI();
+        renderWorkspace();
+      }
+
+      function handleReviewTranslateClick() {
+        stopSpeaking();
+
+        const danglingInterim = state.liveInterimText.trim();
+        if (state.isListening) {
+          stopSpeechSession(false);
+        }
+
+        const currentInput = els.reviewSourceTextarea.value;
+        const combined = danglingInterim
+          ? mergeSpeechText(currentInput, danglingInterim, Date.now() - state.lastSpeechCommitAt < 3000)
+          : currentInput;
+        const finalSource = combined.trim();
+
+        if (!finalSource) {
+          showToast('번역할 문장을 말하거나 입력해 주세요.');
+          return;
+        }
+
+        state.activeTurn.sourceText = finalSource;
+        state.activeTurn.timestamp = formatTime();
+        els.reviewSourceTextarea.value = finalSource;
+        renderWorkspace();
+        scheduleTranslateActiveTurn(true);
+      }
+
+      els.reviewSourceTextarea.addEventListener('input', () => {
+        if (state.isListening) {
+          stopSpeechSession(false);
+          showToast('키보드 수정으로 마이크를 중지했습니다.');
+        }
+        state.activeTurn.sourceText = els.reviewSourceTextarea.value;
+        const hasText = Boolean(state.activeTurn.sourceText.trim());
+        els.reviewTranslateBtn.disabled = state.activeTurn.status === 'translating' || !hasText;
+      });
+
+      els.reviewSourceTextarea.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          handleReviewTranslateClick();
+        }
+      });
+
+      els.reviewTranslateBtn.addEventListener('click', handleReviewTranslateClick);
+
       function enterSourceEditMode() {
         if (!state.activeTurn.sourceText.trim()) {
           showToast('먼저 음성을 인식하거나 아래 입력란에 문장을 입력해 주세요.');
@@ -2450,7 +3166,7 @@ Clinical Translation Guidelines:
       }
 
       els.sourceTapArea.addEventListener('click', () => {
-        if (state.activeTurn.sourceText.trim()) {
+        if (state.mode === 'live' && state.activeTurn.sourceText.trim()) {
           enterSourceEditMode();
         }
       });
@@ -2486,6 +3202,7 @@ Clinical Translation Guidelines:
       els.errorOpenSettingsBtn.addEventListener('click', openSettingsModal);
 
       els.resetTurnBtn.addEventListener('click', () => {
+        stopSpeaking();
         if (!state.activeTurn.sourceText.trim() && !state.liveInterimText.trim()) {
           showToast('이미 비어 있습니다.');
           return;
@@ -2504,6 +3221,7 @@ Clinical Translation Guidelines:
       });
 
       els.startFreshTurnBtn.addEventListener('click', () => {
+        stopSpeaking();
         if (state.translateDebounceTimer) {
           clearTimeout(state.translateDebounceTimer);
           state.translateDebounceTimer = null;
@@ -2521,6 +3239,8 @@ Clinical Translation Guidelines:
         const { fromKeyword = false, silent = false } = options;
         if (newDir !== 'ko-en' && newDir !== 'en-ko') return;
 
+        stopSpeaking();
+
         const changed = state.direction !== newDir;
         state.direction = newDir;
         els.appShell.dataset.direction = newDir;
@@ -2535,12 +3255,24 @@ Clinical Translation Guidelines:
           ? '한국어 직접 입력 (한 → 영)...'
           : 'Type English directly (영 → 한)...';
 
-        // If active turn already has content in the other direction, keep it visible until next speaker starts
-        if (state.activeTurn.sourceText.trim()) {
-          state.awaitingNextTurn = state.activeTurn.direction !== newDir;
+        if (state.mode === 'review') {
+          if (state.activeTurn.direction !== newDir) {
+            if (state.activeTurn.translatedText.trim()) {
+              rotateToFreshTurn(newDir);
+            } else {
+              // Preserve un-translated draft when user switches direction before translating
+              state.activeTurn.direction = newDir;
+              state.awaitingNextTurn = false;
+            }
+          }
         } else {
-          state.activeTurn.direction = newDir;
-          state.awaitingNextTurn = false;
+          // Live mode: keep previous turn visible until next speaker starts
+          if (state.activeTurn.sourceText.trim()) {
+            state.awaitingNextTurn = state.activeTurn.direction !== newDir;
+          } else {
+            state.activeTurn.direction = newDir;
+            state.awaitingNextTurn = false;
+          }
         }
 
         updateVoiceControlsUI();
@@ -2572,6 +3304,17 @@ Clinical Translation Guidelines:
           els.micBtnLabel.textContent = `듣는 중 · 중지 (${dirLabel})`;
         } else {
           els.micBtnLabel.textContent = `마이크 시작 (${dirLabel})`;
+        }
+
+        els.reviewMicBtn.classList.toggle('listening', state.isListening);
+        els.reviewMicBtn.setAttribute('aria-pressed', String(state.isListening));
+        els.reviewMicBtn.disabled = !SpeechRecognitionCtor;
+        if (!SpeechRecognitionCtor) {
+          els.reviewMicLabel.textContent = '미지원';
+        } else if (state.isListening) {
+          els.reviewMicLabel.textContent = '듣는 중 · 중지';
+        } else {
+          els.reviewMicLabel.textContent = '음성 입력';
         }
       }
 
@@ -2641,6 +3384,9 @@ Clinical Translation Guidelines:
           return;
         }
 
+        // CRITICAL: Stop TTS before listening so the mic never transcribes speaker output
+        stopSpeaking();
+
         clearSpeechTimers();
         if (state.recognition) {
           stopSpeechSession(true);
@@ -2651,6 +3397,8 @@ Clinical Translation Guidelines:
         renderBanners();
 
         const mySessionId = ++state.sessionId;
+        const activeMode = state.mode;
+        const isReviewMode = activeMode === 'review';
         const activeDir = state.direction;
         const rec = new SpeechRecognitionCtor();
         rec.lang = getSpeechLang(activeDir);
@@ -2688,7 +3436,7 @@ Clinical Translation Guidelines:
             collapsedFinal
           );
 
-          if ((collapsedFinal || rawInterim) && state.awaitingNextTurn) {
+          if (!isReviewMode && (collapsedFinal || rawInterim) && state.awaitingNextTurn) {
             rotateToFreshTurn(activeDir);
             sessionBaseText = '';
           }
@@ -2697,12 +3445,26 @@ Clinical Translation Guidelines:
             clearTimeout(state.interimTriggerTimer);
             state.interimTriggerTimer = null;
 
+            const isRecent = Date.now() - state.lastSpeechCommitAt < 3000;
+
+            if (isReviewMode) {
+              // Review mode: accumulate dictated text without auto-translating or keyword switching
+              const nextSource = mergeSpeechText(sessionBaseText, collapsedFinal, isRecent);
+              if (nextSource !== state.activeTurn.sourceText) {
+                state.activeTurn.sourceText = nextSource;
+                state.activeTurn.timestamp = formatTime();
+                state.lastSpeechCommitAt = Date.now();
+              }
+              state.liveInterimText = rawInterim;
+              renderWorkspace();
+              return;
+            }
+
             const { cleanedText, triggered } = parseTriggerWord(
               collapsedFinal,
               activeDir,
               state.settings.autoSwitch
             );
-            const isRecent = Date.now() - state.lastSpeechCommitAt < 3000;
 
             if (cleanedText) {
               const nextSource = mergeSpeechText(sessionBaseText, cleanedText, isRecent);
@@ -2729,6 +3491,10 @@ Clinical Translation Guidelines:
           } else {
             state.liveInterimText = rawInterim;
             renderWorkspace();
+
+            if (isReviewMode) {
+              return;
+            }
 
             const previewCheck = parseTriggerWord(
               state.liveInterimText,
@@ -2847,41 +3613,54 @@ Clinical Translation Guidelines:
           state.liveInterimText = '';
 
           if (dangling && state.isListening && !sessionCommittedTrigger) {
-            const { cleanedText, triggered } = parseTriggerWord(
-              dangling,
-              activeDir,
-              state.settings.autoSwitch
-            );
-            if (cleanedText) {
-              if (state.awaitingNextTurn) {
-                rotateToFreshTurn(activeDir);
-                sessionBaseText = '';
-              }
+            if (isReviewMode) {
               const nextSource = mergeSpeechText(
                 sessionBaseText,
-                cleanedText,
+                dangling,
                 Date.now() - state.lastSpeechCommitAt < 3000
               );
               if (nextSource !== state.activeTurn.sourceText) {
                 state.activeTurn.sourceText = nextSource;
                 state.activeTurn.timestamp = formatTime();
                 state.lastSpeechCommitAt = Date.now();
-                scheduleTranslateActiveTurn(true);
               }
-            }
-            if (triggered) {
-              sessionCommittedTrigger = true;
-              const nextDir = getOppositeDirection(activeDir);
-              state.lastAutoSwitchAt = Date.now();
-              state.lastAutoSwitchFromDir = activeDir;
-              state.lastAutoSwitchWasEmpty = !cleanedText;
-              renderWorkspace();
-              setDirection(nextDir, { fromKeyword: true });
-              return;
+            } else {
+              const { cleanedText, triggered } = parseTriggerWord(
+                dangling,
+                activeDir,
+                state.settings.autoSwitch
+              );
+              if (cleanedText) {
+                if (state.awaitingNextTurn) {
+                  rotateToFreshTurn(activeDir);
+                  sessionBaseText = '';
+                }
+                const nextSource = mergeSpeechText(
+                  sessionBaseText,
+                  cleanedText,
+                  Date.now() - state.lastSpeechCommitAt < 3000
+                );
+                if (nextSource !== state.activeTurn.sourceText) {
+                  state.activeTurn.sourceText = nextSource;
+                  state.activeTurn.timestamp = formatTime();
+                  state.lastSpeechCommitAt = Date.now();
+                  scheduleTranslateActiveTurn(true);
+                }
+              }
+              if (triggered) {
+                sessionCommittedTrigger = true;
+                const nextDir = getOppositeDirection(activeDir);
+                state.lastAutoSwitchAt = Date.now();
+                state.lastAutoSwitchFromDir = activeDir;
+                state.lastAutoSwitchWasEmpty = !cleanedText;
+                renderWorkspace();
+                setDirection(nextDir, { fromKeyword: true });
+                return;
+              }
             }
           }
 
-          if (state.translateDebounceTimer) {
+          if (!isReviewMode && state.translateDebounceTimer) {
             scheduleTranslateActiveTurn(true);
           }
 
@@ -2930,13 +3709,20 @@ Clinical Translation Guidelines:
          ===================================================================== */
       function handleRelisten() {
         if (!SpeechRecognitionCtor) {
-          showToast('음성 인식을 지원하지 않는 브라우저입니다. 아래 입력란을 이용해 주세요.');
-          els.manualInput.focus();
+          showToast('음성 인식을 지원하지 않는 브라우저입니다. 직접 입력해 주세요.');
+          if (state.mode === 'review') {
+            els.reviewSourceTextarea.focus();
+          } else {
+            els.manualInput.focus();
+          }
           return;
         }
 
+        stopSpeaking();
+
         const now = Date.now();
         if (
+          state.mode === 'live' &&
           state.lastAutoSwitchWasEmpty &&
           state.lastAutoSwitchFromDir &&
           now - state.lastAutoSwitchAt < 8000
@@ -2962,7 +3748,7 @@ Clinical Translation Guidelines:
       }
 
       /* =====================================================================
-         12. Manual Input Handling
+         12. Manual Input Handling (Live Mode)
          ===================================================================== */
       function autoResizeManualInput() {
         els.manualInput.style.height = 'auto';
@@ -3011,9 +3797,14 @@ Clinical Translation Guidelines:
          ===================================================================== */
       function getAllTurnsForTranscript() {
         const list = [...state.history];
-        if (state.activeTurn.sourceText.trim()) {
-          list.push(state.activeTurn);
-        }
+        const seenIds = new Set(list.map((item) => item.id));
+        ['review', 'live'].forEach((m) => {
+          const t = state.turns[m];
+          if (t && t.sourceText.trim() && !seenIds.has(t.id)) {
+            seenIds.add(t.id);
+            list.push(t);
+          }
+        });
         return list;
       }
 
@@ -3076,21 +3867,43 @@ Clinical Translation Guidelines:
             </p>
           `;
         } else {
+          const ttsSupported = Boolean(SpeechSynthesisApi && SpeechSynthesisUtteranceCtor);
           turns.forEach((t, idx) => {
             const item = document.createElement('div');
             item.className = 'history-item';
             item.dataset.direction = t.direction;
             const roleLabel = t.direction === 'ko-en' ? '한 → 영 · 치료사' : '영 → 한 · 환자';
+            const canSpeak = ttsSupported && Boolean((t.translatedText || '').trim());
+            const isActivePlay = state.isSpeaking && state.speakingId === t.id;
             item.innerHTML = `
               <div class="history-item-head">
                 <span>${idx + 1}. ${roleLabel}</span>
-                <span>${t.timestamp}</span>
+                <div class="history-head-right">
+                  ${
+                    canSpeak
+                      ? `<button type="button" class="history-speak-btn${isActivePlay ? ' speaking' : ''}" data-turn-id="${escapeHtml(t.id)}" title="번역문 읽어주기">
+                           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                           </svg>
+                           <span class="history-speak-label">${isActivePlay ? '정지' : '읽기'}</span>
+                         </button>`
+                      : ''
+                  }
+                  <span>${t.timestamp}</span>
+                </div>
               </div>
               <div class="history-item-body">
                 <div class="history-src">${escapeHtml(t.sourceText)}</div>
                 <div class="history-trn">${escapeHtml(t.translatedText || '(번역 미완료)')}</div>
               </div>
             `;
+            const speakBtn = item.querySelector('.history-speak-btn');
+            if (speakBtn) {
+              speakBtn.addEventListener('click', () => {
+                speakText(t.translatedText, t.direction, t.id);
+              });
+            }
             els.historyListBody.appendChild(item);
           });
         }
@@ -3136,12 +3949,15 @@ Clinical Translation Guidelines:
       });
 
       els.confirmClearBtn.addEventListener('click', () => {
+        stopSpeaking();
         if (state.translateDebounceTimer) {
           clearTimeout(state.translateDebounceTimer);
           state.translateDebounceTimer = null;
         }
         state.history = [];
-        state.activeTurn = createEmptyTurn(state.direction);
+        state.turns.review = createEmptyTurn(state.direction);
+        state.turns.live = createEmptyTurn(state.direction);
+        state.activeTurn = state.turns[state.mode];
         state.awaitingNextTurn = false;
         state.isEditingSource = false;
         state.liveInterimText = '';
@@ -3191,6 +4007,15 @@ Clinical Translation Guidelines:
         });
       }
 
+      function applyTtsRate(rate) {
+        const valid = TTS_RATES.includes(Number(rate)) ? Number(rate) : 1;
+        state.settings.ttsRate = valid;
+        document.querySelectorAll('.seg-option[data-tts-rate]').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.ttsRate) === valid);
+        });
+        updateTtsUI();
+      }
+
       function openSettingsModal() {
         els.providerSelect.value = state.settings.provider;
         els.modelInput.value = state.settings.model;
@@ -3201,6 +4026,7 @@ Clinical Translation Guidelines:
         els.autoSwitchToggle.checked = state.settings.autoSwitch;
         syncProviderFields(state.settings.provider, true);
         applyFontScale(state.settings.fontScale);
+        applyTtsRate(state.settings.ttsRate);
         els.apiTestResult.className = 'test-result';
         els.apiTestResult.textContent = '';
         els.settingsModal.classList.add('open');
@@ -3234,6 +4060,13 @@ Clinical Translation Guidelines:
         btn.addEventListener('click', () => {
           state.settings.fontScale = btn.dataset.scale;
           applyFontScale(btn.dataset.scale);
+          saveSettingsToStorage();
+        });
+      });
+
+      document.querySelectorAll('.seg-option[data-tts-rate]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyTtsRate(btn.dataset.ttsRate);
           saveSettingsToStorage();
         });
       });
@@ -3305,19 +4138,40 @@ Clinical Translation Guidelines:
       /* =====================================================================
          15. Core Event Listeners & Initialization
          ===================================================================== */
+      els.tabReviewBtn.addEventListener('click', () => setMode('review'));
+      els.tabLiveBtn.addEventListener('click', () => setMode('live'));
+
       els.dirKoEnBtn.addEventListener('click', () => setDirection('ko-en'));
       els.dirEnKoBtn.addEventListener('click', () => setDirection('en-ko'));
 
-      els.micToggleBtn.addEventListener('click', () => {
+      function handleMicToggle() {
         if (state.isListening) {
           stopSpeechSession(false);
           showToast('마이크를 중지했습니다.');
         } else {
           startSpeechSession();
         }
-      });
+      }
+
+      els.micToggleBtn.addEventListener('click', handleMicToggle);
+      els.reviewMicBtn.addEventListener('click', handleMicToggle);
 
       els.relistenBtn.addEventListener('click', handleRelisten);
+      els.reviewRelistenBtn.addEventListener('click', handleRelisten);
+
+      els.ttsRateBtn.addEventListener('click', () => {
+        const order = [1, 0.85, 1.15];
+        const idx = order.indexOf(Number(state.settings.ttsRate));
+        const nextRate = order[(idx + 1) % order.length];
+        applyTtsRate(nextRate);
+        saveSettingsToStorage();
+        showToast(`읽어주기 속도: ${formatRateLabel(nextRate)}`);
+      });
+
+      els.speakTranslationBtn.addEventListener('click', () => {
+        const cur = state.activeTurn;
+        speakText(cur.translatedText, cur.direction, 'current');
+      });
 
       window.addEventListener('online', () => {
         if (state.runtimeError?.title?.includes('네트워크')) {
@@ -3333,6 +4187,7 @@ Clinical Translation Guidelines:
       });
 
       window.addEventListener('beforeunload', () => {
+        stopSpeaking();
         if (state.isListening) {
           stopSpeechSession(false);
         }
@@ -3343,17 +4198,23 @@ Clinical Translation Guidelines:
         collapseFinalSegments,
         mergeSpeechText,
         getState: () => ({
+          mode: state.mode,
           direction: state.direction,
           isListening: state.isListening,
+          isSpeaking: state.isSpeaking,
+          ttsRate: state.settings.ttsRate,
           awaitingNextTurn: state.awaitingNextTurn,
           activeSource: state.activeTurn.sourceText,
           historyCount: state.history.length,
         }),
       };
 
-      // Initial Boot
-      state.activeTurn = createEmptyTurn('ko-en');
+      // Initial Boot (Default tab: 검수 번역)
+      state.turns.review = createEmptyTurn('ko-en');
+      state.turns.live = createEmptyTurn('ko-en');
+      state.activeTurn = state.turns.review;
       applyFontScale(state.settings.fontScale);
+      applyTtsRate(state.settings.ttsRate);
       setDirection('ko-en', { silent: true });
       renderBanners();
       renderWorkspace();
